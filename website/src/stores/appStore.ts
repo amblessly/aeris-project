@@ -113,6 +113,59 @@ const defaultSettings: Settings = {
   },
 };
 
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isValidScalar(v: unknown): boolean {
+  if (v === null || v === undefined) return false;
+  if (typeof v === 'number') return Number.isFinite(v);
+  if (typeof v === 'string') return v.trim().length > 0;
+  if (typeof v === 'boolean') return true;
+  return false;
+}
+
+function mergeTelemetry<T>(prev: T, incoming: unknown): T {
+  if (incoming === null || incoming === undefined) return prev;
+  if (Array.isArray(incoming)) {
+    // Arrays are valid explicit updates (e.g. heatmap rows, recent_detections)
+    return incoming as T;
+  }
+  if (isPlainObject(prev) && isPlainObject(incoming)) {
+    const out: Record<string, unknown> = { ...prev };
+    for (const [k, v] of Object.entries(incoming)) {
+      const pv = (prev as Record<string, unknown>)[k];
+      if (v === null || v === undefined) {
+        // Keep previous valid value; do not overwrite with null/undefined
+        if (pv !== undefined) out[k] = pv;
+        continue;
+      }
+      if (Array.isArray(v)) {
+        out[k] = mergeTelemetry(pv, v);
+        continue;
+      }
+      if (isPlainObject(v)) {
+        out[k] = mergeTelemetry(isPlainObject(pv) ? pv : {}, v);
+        continue;
+      }
+      if (typeof v === 'number') {
+        out[k] = Number.isFinite(v) ? v : pv;
+        continue;
+      }
+      if (typeof v === 'string') {
+        out[k] = v; // allow strings including status; UI decides display
+        continue;
+      }
+      // booleans and other scalars
+      out[k] = v;
+    }
+    return out as T;
+  }
+  if (isValidScalar(incoming) || typeof incoming === 'boolean') return incoming as T;
+  // For other invalid/unknown, keep prev
+  return prev;
+}
+
 function mapSystemToDetections(system: SystemState | null): SurvivorDetection[] {
   const events = system?.recent_detections || [];
   const mapped: SurvivorDetection[] = [];
@@ -257,11 +310,42 @@ export const useAppStore = create<AppState>()(
       }),
       updateEnvironment: (data) => set((s) => ({ environment: { ...s.environment, ...data } })),
       setWsConnected: (connected) => set({ wsConnected: connected }),
-      setSystemState: (system) => set((s) => {
-        const detections = mapSystemToDetections(system);
+      setSystemState: (incoming) => set((s) => {
+        if (!incoming) return {};
+        const prev = s.system;
+        const merged = (prev ? mergeTelemetry(prev, incoming) : incoming) as SystemState;
+
+        // Preserve last valid thermal frame/heatmap to avoid UI resets on transient gaps
+        const prevThermal: any = (prev as any)?.thermal;
+        const nextThermal: any = (merged as any)?.thermal || {};
+        const incomingThermal: any = (incoming as any)?.thermal || {};
+        const prevHasFrame = !!(prevThermal?.heatmap && prevThermal?.heatmap.length);
+        const nextHasFrame = !!(nextThermal?.heatmap && nextThermal?.heatmap.length);
+        if (prevHasFrame && !nextHasFrame) {
+          const sensorState = (merged as any)?.sensor?.state;
+          const sensorConnected = !!(merged as any)?.sensor?.connected;
+          // Keep last frame visible unless explicitly cleared by a real full reset (no sensor object at all)
+          if ((incoming as any).thermal !== undefined) {
+            (merged as any).thermal = {
+              ...prevThermal,
+              ...nextThermal,
+              available: prevThermal.available ?? true,
+              heatmap: prevThermal.heatmap,
+              frame: prevThermal.frame ?? nextThermal.frame ?? null,
+              min_c: nextThermal.min_c ?? prevThermal.min_c,
+              max_c: nextThermal.max_c ?? prevThermal.max_c,
+              avg_c: nextThermal.avg_c ?? prevThermal.avg_c,
+              stale: nextThermal.stale ?? (!sensorConnected || sensorState !== 'connected'),
+            };
+          }
+        } else if (nextHasFrame) {
+          (merged as any).thermal = { ...nextThermal, stale: !!incomingThermal.stale };
+        }
+
+        const detections = mapSystemToDetections(merged);
         return {
-          system,
-          detections: detections.length ? detections : s.detections.filter((d) => d.source === 'mlx90640'),
+          system: merged,
+          detections: detections.length ? detections : s.detections,
         };
       }),
     }),

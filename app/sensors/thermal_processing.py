@@ -7,6 +7,7 @@ threshold/blob heuristic.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, asdict
 from typing import Any, Optional
 
@@ -96,13 +97,21 @@ def analyze_frame(frame: ThermalFrame) -> ThermalAnalysis:
     )
 
 
-def frame_to_heatmap_values(frame: ThermalFrame) -> list[list[float]]:
-    """Return 2D [height][width] temperature grid for visualization."""
-    grid = []
+def frame_to_heatmap_values(frame: ThermalFrame) -> list[list[float | None]]:
+    """Return 2D [height][width] temperature grid for visualization.
+
+    Invalid/non-finite/out-of-range readings are returned as None so the
+    frontend can render them explicitly without corrupting valid data.
+    """
+    grid: list[list[float | None]] = []
     for y in range(frame.height):
-        row = []
+        row: list[float | None] = []
         base = y * frame.width
         for x in range(frame.width):
-            row.append(round(float(frame.pixels_c[base + x]), 2))
+            v = float(frame.pixels_c[base + x])
+            if math.isfinite(v) and THERMAL_MIN_VALID_C <= v <= THERMAL_MAX_VALID_C:
+                row.append(round(v, 2))
+            else:
+                row.append(None)
         grid.append(row)
     return grid

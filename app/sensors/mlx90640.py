@@ -6,6 +6,7 @@ the module reports a disconnected/unavailable status with a clear error.
 """
 from __future__ import annotations
 
+import math
 import threading
 import time
 from dataclasses import dataclass, asdict
@@ -32,10 +33,19 @@ class SensorStatus:
     frames_read: int = 0
     error: Optional[str] = None
     driver: Optional[str] = None
+    last_frame_width: Optional[int] = None
+    last_frame_height: Optional[int] = None
+    last_valid_pixels: Optional[int] = None
+    last_invalid_pixels: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["address_hex"] = hex(self.address)
+        d["expected_pixels"] = THERMAL_FRAME_WIDTH * THERMAL_FRAME_HEIGHT
+        if self.last_read_ts is not None:
+            d["frame_age_s"] = round(max(0.0, time.time() - self.last_read_ts), 3)
+        else:
+            d["frame_age_s"] = None
         return d
 
 
@@ -48,6 +58,8 @@ class ThermalFrame:
     max_c: float
     avg_c: float
     timestamp: float
+    valid_pixels: int = 0
+    invalid_pixels: int = 0
 
 
 class MLX90640Sensor:
@@ -105,6 +117,16 @@ class MLX90640Sensor:
                 refresh = self._coerce_refresh_rate(adafruit_mlx90640, MLX90640_REFRESH_HZ)
                 if refresh is not None:
                     mlx.refresh_rate = refresh
+                # Ensure chess pattern mode (bit 12 in control register 0x800D).
+                # Interleaved mode updates alternating rows per subpage and can
+                # produce visible horizontal banding artifacts in the thermal image.
+                try:
+                    ctrl = [0]
+                    mlx._I2CReadWords(0x800D, ctrl)
+                    if (ctrl[0] & 0x1000) == 0:
+                        mlx._I2CWriteWord(0x800D, ctrl[0] | 0x1000)
+                except Exception:
+                    pass
                 self._mlx = mlx
                 self._status.connected = True
                 self._status.error = None
@@ -178,14 +200,58 @@ class MLX90640Sensor:
                 else:
                     raise RuntimeError("No supported frame read method on MLX90640 driver object")
 
-                if len(buf) != THERMAL_FRAME_WIDTH * THERMAL_FRAME_HEIGHT:
-                    raise ValueError(f"Unexpected frame length: {len(buf)}")
+                expected = THERMAL_FRAME_WIDTH * THERMAL_FRAME_HEIGHT
+                if len(buf) != expected:
+                    raise ValueError(f"Unexpected frame length: {len(buf)} (expected {expected})")
 
-                pixels = [float(v) for v in buf]
-                valid = [v for v in pixels if -40.0 <= v <= 300.0]
-                if not valid:
+                pixels: list[float] = []
+                valid: list[float] = []
+                invalid_pixels = 0
+                for raw in buf:
+                    try:
+                        v = float(raw)
+                    except Exception:
+                        v = float("nan")
+                    if math.isfinite(v) and -40.0 <= v <= 300.0:
+                        valid.append(v)
+                        pixels.append(v)
+                    else:
+                        invalid_pixels += 1
+                        # Preserve raw numeric for diagnostics but keep it as a finite sentinel
+                        # when possible; NaN/inf are normalized to NaN.
+                        pixels.append(v if math.isfinite(v) else float("nan"))
+
+                # Replace obvious outlier/bad pixels to keep visualization stable
+                plausible = [v for v in valid if 5.0 <= v <= 45.0]
+                if len(plausible) >= 100:
+                    med = sorted(plausible)[len(plausible) // 2]
+                elif valid:
+                    med = sorted(valid)[len(valid) // 2]
+                else:
+                    med = float("nan")
+                if math.isfinite(med):
+                    fixed_pixels: list[float] = []
+                    valid2: list[float] = []
+                    invalid2 = 0
+                    for v in pixels:
+                        vv = v
+                        if not math.isfinite(vv) or vv < 0.0 or vv > 50.0:
+                            vv = med
+                        if math.isfinite(vv) and -40.0 <= vv <= 300.0:
+                            valid2.append(vv)
+                            fixed_pixels.append(vv)
+                        else:
+                            invalid2 += 1
+                            fixed_pixels.append(float("nan"))
+                    pixels = fixed_pixels
+                    valid = valid2
+                    invalid_pixels = invalid2
+
+                valid_pixels = len(valid)
+                if valid_pixels == 0:
                     raise ValueError("Frame contains no valid temperature values")
 
+                ts = time.time()
                 frame = ThermalFrame(
                     width=THERMAL_FRAME_WIDTH,
                     height=THERMAL_FRAME_HEIGHT,
@@ -193,14 +259,20 @@ class MLX90640Sensor:
                     min_c=min(valid),
                     max_c=max(valid),
                     avg_c=sum(valid) / len(valid),
-                    timestamp=time.time(),
+                    timestamp=ts,
+                    valid_pixels=valid_pixels,
+                    invalid_pixels=invalid_pixels,
                 )
                 self._frame_buf = buf
                 self._last_frame = frame
-                self._status.last_read_ts = frame.timestamp
+                self._status.last_read_ts = ts
                 self._status.frames_read += 1
                 self._status.connected = True
                 self._status.error = None
+                self._status.last_frame_width = frame.width
+                self._status.last_frame_height = frame.height
+                self._status.last_valid_pixels = valid_pixels
+                self._status.last_invalid_pixels = invalid_pixels
                 self._state = "connected"
                 self._consecutive_read_failures = 0
                 return frame

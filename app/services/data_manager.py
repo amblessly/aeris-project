@@ -61,6 +61,7 @@ class DataManager:
         self._wifi_ap_fail_streak: int = 0
         self._cpu_prev_total: int | None = None
         self._cpu_prev_idle: int | None = None
+        self._last_good_host: dict[str, Any] = {}
         self._state: dict[str, Any] = self._initial_state()
 
     def _get_host_stats(self) -> dict[str, Any]:
@@ -151,7 +152,14 @@ class DataManager:
         except Exception:
             pass
 
-        return stats
+        # Preserve last valid host readings to avoid N/A flicker on transient read failures
+        merged = dict(stats)
+        for k, v in stats.items():
+            if v is None and k in self._last_good_host:
+                merged[k] = self._last_good_host[k]
+            elif v is not None:
+                self._last_good_host[k] = v
+        return merged
 
     def _initial_state(self) -> dict[str, Any]:
         return {
@@ -270,8 +278,11 @@ class DataManager:
 
             if frame is not None:
                 detection = detect_human_presence(frame)
+                heatmap = frame_to_heatmap_values(frame)
+                frame_age_s = round(max(0.0, ts - frame.timestamp), 3)
                 thermal = {
                     "available": True,
+                    "stale": False,
                     "frame": {
                         "width": frame.width,
                         "height": frame.height,
@@ -279,31 +290,48 @@ class DataManager:
                         "max_c": round(frame.max_c, 2),
                         "avg_c": round(frame.avg_c, 2),
                         "timestamp": frame.timestamp,
+                        "age_s": frame_age_s,
+                        "valid_pixels": frame.valid_pixels,
+                        "invalid_pixels": frame.invalid_pixels,
+                        "pixel_count": frame.width * frame.height,
                     },
-                    "heatmap": frame_to_heatmap_values(frame),
+                    "heatmap": heatmap,
                     "min_c": round(frame.min_c, 2),
                     "max_c": round(frame.max_c, 2),
                     "avg_c": round(frame.avg_c, 2),
+                    "valid_pixels": frame.valid_pixels,
+                    "invalid_pixels": frame.invalid_pixels,
+                    "frame_age_s": frame_age_s,
                 }
                 try:
                     self.db.log_thermal_reading(ts, True, thermal["frame"], sensor_status)
                 except Exception:
                     pass
             else:
-                # Keep last valid thermal frame visible during brief transient issues when sensor still considered connected
-                if sensor_status.get("state") == "connected" and prev_thermal.get("available") and prev_thermal.get("heatmap"):
+                # Keep last valid thermal frame visible during transient issues or disconnects.
+                # Only clear if we never had a valid frame.
+                if prev_thermal.get("available") and prev_thermal.get("heatmap"):
                     detection = detect_human_presence(self.sensor.last_frame) if self.sensor.last_frame else (prev_state.get("detection") or detect_human_presence(None))
                     thermal = dict(prev_thermal)
                     thermal["stale"] = True
+                    prev_ts = ((thermal.get("frame") or {}).get("timestamp"))
+                    if isinstance(prev_ts, (int, float)):
+                        thermal["frame_age_s"] = round(max(0.0, ts - float(prev_ts)), 3)
+                        if isinstance(thermal.get("frame"), dict):
+                            thermal["frame"]["age_s"] = thermal["frame_age_s"]
                 else:
                     detection = detect_human_presence(None)
                     thermal = {
                         "available": False,
+                        "stale": False,
                         "frame": None,
                         "heatmap": None,
                         "min_c": None,
                         "max_c": None,
                         "avg_c": None,
+                        "valid_pixels": None,
+                        "invalid_pixels": None,
+                        "frame_age_s": None,
                     }
                 try:
                     self.db.log_thermal_reading(ts, bool(thermal.get("available") and sensor_status.get("connected")), thermal.get("frame"), sensor_status)

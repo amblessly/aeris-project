@@ -75,25 +75,8 @@ def _map_detection_event(ev: dict[str, Any]) -> dict[str, Any] | None:
 
 def _legacy_compat_messages(state: dict[str, Any]) -> list[dict[str, Any]]:
     msgs: list[dict[str, Any]] = []
-    # Telemetry-like message: only real/known values; unavailable hardware fields are null
-    msgs.append({
-        "type": "telemetry",
-        "source": "aeris-local",
-        "timestamp": state.get("timestamp"),
-        "altitude": None,
-        "speed": None,
-        "heading": None,
-        "battery": None,
-        "lat": None,
-        "lng": None,
-        "sensor_connected": bool((state.get("sensor") or {}).get("connected")),
-        "thermal": state.get("thermal"),
-        "detection": state.get("detection"),
-        "lora": state.get("lora"),
-        "network": state.get("network"),
-        "device": state.get("device"),
-    })
-    # Latest detection event as legacy detection message if present
+    # Legacy telemetry removed: it duplicated system_state with incomplete fields and caused UI flicker.
+    # Keep only explicit detection events for compatibility.
     det = state.get("detection") or {}
     if det.get("available") and det.get("person_detected"):
         msgs.append({

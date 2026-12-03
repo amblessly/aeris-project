@@ -12,13 +12,13 @@ function formatUptime(seconds: number | null | undefined) {
 }
 
 export function Header() {
-  const { system, wsConnected, toggleSidebar, setActiveTab, detections } = useAppStore();
+  const { system, toggleSidebar, setActiveTab, detections } = useAppStore();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
   const host = system?.host;
-  const hostReady = !!wsConnected && !!host;
+  const hostReady = !!host;
 
   const newDetections = detections.filter(d => d.status === 'new');
   const acknowledgedDetections = detections.filter(d => d.status === 'acknowledged');

@@ -51,18 +51,7 @@ export function useWebSocket(url?: string) {
                 });
               }
             } else if (data?.type === 'telemetry') {
-              // Legacy-compatible telemetry may carry system subfields
-              if (data.sensor || data.thermal || data.lora || data.network) {
-                setSystemState({
-                  timestamp: data.timestamp,
-                  device: data.device,
-                  network: data.network,
-                  sensor: data.sensor as any,
-                  thermal: data.thermal as any,
-                  detection: data.detection as any,
-                  lora: data.lora as any,
-                });
-              }
+              // Legacy telemetry is redundant with system_state; ignore to avoid partial overwrites.
             }
           } catch (err) {
             console.error('WS parse error:', err);

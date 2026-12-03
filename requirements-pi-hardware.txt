@@ -1,0 +1,18 @@
+# AERIS Raspberry Pi hardware-specific dependencies
+# Install on Raspberry Pi OS only, after core requirements:
+#   python -m pip install -r requirements.txt -r requirements-pi-hardware.txt
+#
+# MLX90640 (choose one supported stack; imports are guarded at runtime)
+adafruit-circuitpython-mlx90640
+adafruit-blinka
+smbus2
+
+# LoRa SX127x over SPI/GPIO (Raspberry Pi)
+spidev
+RPi.GPIO
+# Raspberry Pi 5 note: if RPi.GPIO is incompatible on your Pi 5 OS image, install
+# the compatibility package and retest LoRa GPIO:
+#   sudo apt install -y python3-rpi-lgpio
+
+# Optional USB/UART GNSS receiver (NMEA 0183, read-only)
+pyserial>=3.5
