@@ -7,7 +7,7 @@ Offline AERIS system: MLX90640 thermal sensing + LoRa telemetry + local web dash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install -r requirements.txt
+# Install Python deps as needed for your environment (see project docs/scripts).
 cd website && npm ci && npm run build && cd ..
 cp config/aeris-groundstation.env.example .env  # edit as needed
 python -m app.main
