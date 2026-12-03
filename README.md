@@ -514,6 +514,25 @@ Review/edit `scripts/aeris.service` as needed for your user/paths/environment.
 - **LoRa 02 (SX127x common wiring, verify exact module):** SPI (`MOSI`, `MISO`, `SCLK`), `NSS/CS`, `RESET`, `DIO0` to GPIO, 3.3V/GND, proper antenna. Defaults in config assume common RPi mappings (`CE0` NSS=BCM8, RST=BCM25, DIO0=BCM24) but **must be confirmed** for your board/module.
 - **Power:** ensure stable supply for RPi 4B + peripherals; do not power modules beyond rated voltage.
 
+## Current wired pin setup (as configured now)
+
+> This is the current physical wiring noted for this setup. Update `app/config.py` / env (`AERIS_LORA_PIN_*`, etc.) to match if your software defaults differ.
+
+| Component | Pin Name | Raspberry Pi 5 Pin | Function |
+|---|---|---|---|
+| MLX90640 | VCC | Pin 1 (3.3V) | Power (3.3V) |
+| MLX90640 | GND | Pin 6 (GND) | Ground |
+| MLX90640 | SDA | Pin 3 (GPIO 2) | I2C Data |
+| MLX90640 | SCL | Pin 5 (GPIO 3) | I2C Clock |
+| Ra-02 (SX1278) | VCC | Pin 17 (3.3V) | Power (3.3V) |
+| Ra-02 (SX1278) | GND | Pin 9 or 20 (GND) | Ground |
+| Ra-02 (SX1278) | MISO | Pin 21 (GPIO 9) | SPI0 MISO |
+| Ra-02 (SX1278) | MOSI | Pin 19 (GPIO 10) | SPI0 MOSI |
+| Ra-02 (SX1278) | SCK | Pin 23 (GPIO 11) | SPI0 SCLK |
+| Ra-02 (SX1278) | NSS / CS | Pin 18 (GPIO 24) | Chip Select |
+| Ra-02 (SX1278) | RESET | Pin 16 (GPIO 23) | Reset Pin |
+| Ra-02 (SX1278) | DIO0 | Pin 12 (GPIO 18) | Packet Interrupt |
+
 ## API / data behavior (local, real-data-only)
 
 - `GET /api/status` — full system state (sensor, thermal, detection, LoRa, network, recent detections)
