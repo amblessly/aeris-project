@@ -33,12 +33,10 @@ export function LiveFeed() {
   const statusMessage =
     sensorUiState === 'connected'
       ? 'Thermal camera connected. Live thermal feed is available.'
-      : sensorUiState === 'disconnected'
-        ? 'Thermal camera is not connected.'
-        : 'Connecting to thermal camera...';
+      : 'Waiting for MLX90640...';
 
   const badgeLabel =
-    sensorUiState === 'connected' ? 'Connected' : sensorUiState === 'disconnected' ? 'Disconnected' : 'Connecting';
+    sensorUiState === 'connected' ? 'Connected' : 'Waiting';
   const badgeColor =
     sensorUiState === 'connected' ? 'bg-green-400' : sensorUiState === 'disconnected' ? 'bg-red-500' : 'bg-amber-400';
 
@@ -55,14 +53,14 @@ export function LiveFeed() {
   return (
     <div className="lg:col-span-4 panel-card p-0 overflow-hidden relative group min-h-[300px] lg:min-h-0">
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-        <h2 className="text-sm font-bold text-white drop-shadow-md">THERMAL FEED (MLX90640)</h2>
-        <div className="flex items-center gap-2 bg-black/50 backdrop-blur-sm px-2 py-1 rounded text-xs text-white">
+        <h2 className="text-sm font-bold text-slate-800">THERMAL FEED (MLX90640)</h2>
+        <div className="flex items-center gap-2 bg-white/90 border border-slate-200 backdrop-blur-sm px-2 py-1 rounded text-xs text-slate-700">
           <span className={`w-1.5 h-1.5 rounded-full ${badgeColor}`} />
           <span>{badgeLabel}</span>
         </div>
       </div>
 
-      <div className="absolute inset-0 bg-[#0d1b2a]">
+      <div className="absolute inset-0 bg-white">
         {cells && minC != null && maxC != null ? (
           <div className="absolute inset-0 flex items-center justify-center p-6 pt-14 pb-16">
             <div
@@ -71,7 +69,7 @@ export function LiveFeed() {
                 gridTemplateColumns: `repeat(${cells[0]?.length || 32}, minmax(0, 1fr))`,
                 gridTemplateRows: `repeat(${cells.length || 24}, minmax(0, 1fr))`,
                 gap: '1px',
-                background: 'rgba(255,255,255,0.08)',
+                background: 'rgba(15,23,42,0.08)',
                 borderRadius: '6px',
                 overflow: 'hidden',
               }}
@@ -82,24 +80,24 @@ export function LiveFeed() {
             </div>
           </div>
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80 px-6 text-center">
-            <Icon name="thermometer" className="text-5xl mb-3 opacity-70" />
-            <div className="font-semibold max-w-xs">{statusMessage}</div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 px-6 text-center">
+            <div className="w-12 h-12 mb-4 rounded-full border-4 border-slate-200 border-t-cyan-500 animate-spin" />
+            <div className="font-semibold max-w-xs text-slate-700">{statusMessage}</div>
           </div>
         )}
 
-        <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end z-10 text-white/90 text-xs">
+        <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end z-10 text-slate-600 text-xs">
           <div className="space-y-1">
-            <div className="bg-black/40 backdrop-blur px-2 py-1 rounded inline-block">
+            <div className="bg-white/90 border border-slate-200 backdrop-blur px-2 py-1 rounded inline-block">
               {hasFrame && thermal ? `32×24 • min ${thermal.min_c?.toFixed?.(1)}°C • avg ${thermal.avg_c?.toFixed?.(1)}°C • max ${thermal.max_c?.toFixed?.(1)}°C` : '32×24 thermal sensor'}
             </div>
-            <div className="bg-black/40 backdrop-blur px-2 py-1 rounded block">
+            <div className="bg-white/90 border border-slate-200 backdrop-blur px-2 py-1 rounded block">
               {statusMessage}
             </div>
           </div>
           <button
             onClick={() => setActiveTab('livefeed')}
-            className="bg-black/40 hover:bg-black/60 backdrop-blur p-2 rounded transition-colors"
+            className="bg-white/90 hover:bg-slate-100 border border-slate-200 backdrop-blur p-2 rounded transition-colors text-slate-700"
           >
             <Icon name="corners-out" className="text-lg" />
           </button>

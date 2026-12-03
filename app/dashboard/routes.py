@@ -158,6 +158,7 @@ async def api_system() -> dict[str, Any]:
         "wifi": state.get("wifi"),
         "sensor": state.get("sensor"),
         "lora": state.get("lora"),
+        "host": state.get("host"),
         "timestamp": state.get("timestamp"),
     }
 

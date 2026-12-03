@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useAppStore } from '../stores/appStore';
+import { useLaptopLocationStore } from '../stores/laptopLocationStore';
 import { Icon, IconFill } from './Icon';
 
 const navItems = [
@@ -14,15 +16,64 @@ function badgeFor(ok: boolean | null, okLabel = 'Connected', badLabel = 'Disconn
   return { text: 'Unknown', cls: 'bg-slate-100 text-slate-600' };
 }
 
-export function Sidebar() {
-  const { activeTab, setActiveTab, alertAcknowledged, sidebarOpen, setSidebarOpen, environment, system } = useAppStore();
+function weatherCodeToCondition(code: number): string {
+  if (code === 0) return 'Clear';
+  if (code <= 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Fog';
+  if (code >= 51 && code <= 57) return 'Drizzle';
+  if (code >= 61 && code <= 67) return 'Rain';
+  if (code >= 71 && code <= 77) return 'Snow';
+  if (code >= 80 && code <= 82) return 'Rain showers';
+  if (code >= 95) return 'Thunderstorm';
+  return 'Cloudy';
+}
 
-  const getEnvironmentIcon = (condition: string) => {
-    if (condition.includes('Rain')) return 'cloud';
-    if (condition.includes('Overcast')) return 'cloud';
-    if (condition.includes('Clear') || condition.includes('Sunny')) return 'cloud-sun';
-    return 'cloud-sun';
-  };
+export function Sidebar() {
+  const { activeTab, setActiveTab, alertAcknowledged, sidebarOpen, setSidebarOpen, environment, system, updateEnvironment } = useAppStore();
+
+  useEffect(() => {
+    let cancelled = false;
+    const CACHE_KEY = 'aeris-weather-v1';
+    const loadCached = () => {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.temperature === 'number' && typeof parsed?.condition === 'string') return parsed;
+      } catch { /* ignore */ }
+      return null;
+    };
+
+    const fetchWeather = async () => {
+      const fix = useLaptopLocationStore.getState().lastKnown;
+      const lat = typeof fix?.lat === 'number' ? fix.lat : 14.3045;
+      const lng = typeof fix?.lng === 'number' ? fix.lng : 120.7408;
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&timezone=auto`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('weather');
+        const data = await res.json();
+        const temp = data?.current?.temperature_2m;
+        const code = data?.current?.weather_code;
+        if (typeof temp === 'number' && typeof code === 'number') {
+          const next = { temperature: Math.round(temp), condition: weatherCodeToCondition(code) };
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ...next, ts: Date.now() }));
+          if (!cancelled) updateEnvironment(next);
+          return;
+        }
+      } catch { /* fall back to cache */ }
+      const cached = loadCached();
+      if (!cancelled && cached) updateEnvironment({ temperature: cached.temperature, condition: cached.condition });
+      else if (!cancelled) updateEnvironment({ temperature: null, condition: 'Weather unavailable' });
+    };
+
+    fetchWeather();
+    const t = window.setInterval(fetchWeather, 10 * 60 * 1000);
+    return () => { cancelled = true; window.clearInterval(t); };
+  }, [updateEnvironment]);
+
+  const getEnvironmentIcon = (_condition: string) => 'cloud-sun';
 
   const sensor = system?.sensor;
   const loraTx = system?.lora?.transmitter;
@@ -130,7 +181,7 @@ export function Sidebar() {
               <IconFill name={getEnvironmentIcon(environment.condition) as any} className="text-2xl text-yellow-500" />
               <div>
                 <div className="text-lg font-bold text-slate-800 leading-none">
-                  {environment.temperature}°C
+                  {environment.temperature != null ? `${environment.temperature}°C` : '--°C'}
                 </div>
                 <div className="text-xs text-slate-500">{environment.condition}</div>
               </div>

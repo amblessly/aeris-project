@@ -6,6 +6,7 @@ import {
   AERIS_MIN_ZOOM,
   AERIS_MAX_ZOOM,
   AERIS_STYLE_URL,
+  buildOnlineFallbackStyle,
   ensurePmtilesProtocol,
   fetchMapStatus,
   inBounds,
@@ -23,7 +24,7 @@ type LocationStatus =
   | 'Location Unavailable'
   | 'GPS Signal Unavailable';
 
-type MapStatus = 'Offline Map Ready' | 'Loading Local Map' | 'Outside Available Map Coverage' | 'Map Data Missing';
+type MapStatus = 'Offline Map Ready' | 'Loading Local Map' | 'Outside Available Map Coverage' | 'Map Data Missing' | 'Online Fallback Map';
 
 interface Fix {
   lat: number;
@@ -85,21 +86,6 @@ function conePolygonFC(fix: Fix, heading: number, baseRadiusM: number): FeatureC
   };
 }
 
-function fmtCoord(v: number | null | undefined, pos: string, neg: string) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return 'N/A';
-  const hemi = v >= 0 ? pos : neg;
-  return `${Math.abs(v).toFixed(6)}° ${hemi}`;
-}
-
-function fmtTime(ts: number | null) {
-  if (!ts) return 'N/A';
-  try {
-    return new Date(ts).toLocaleString();
-  } catch {
-    return 'N/A';
-  }
-}
-
 function createBlueDotElement() {
   const el = document.createElement('div');
   el.className = 'aeris-blue-dot-icon';
@@ -119,20 +105,15 @@ export function MapPage() {
   const [mapInfo, setMapInfo] = useState<MapStatusInfo | null>(null);
   const [mapStatus, setMapStatus] = useState<MapStatus>('Loading Local Map');
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('Waiting for Permission');
-  const [tracking, setTracking] = useState(false);
   const [fix, setFix] = useState<Fix | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
-  const [headingSource, setHeadingSource] = useState<string | null>(null);
-  const [permissionState, setPermissionState] = useState<string>('unknown');
-  const [fixSource, setFixSource] = useState<'browser-geolocation' | 'usb-gnss-nmea' | null>(null);
-  const [gnssStatus, setGnssStatus] = useState<LocalGnssStatus | null>(null);
+  const [, setErrorMsg] = useState<string | null>(null);
+  const [, setPermissionState] = useState<string>('unknown');
+  const [, setFixSource] = useState<'browser-geolocation' | 'usb-gnss-nmea' | null>(null);
+  const [, setGnssStatus] = useState<LocalGnssStatus | null>(null);
   const localPollId = useRef<number | null>(null);
   // While a fresh local (USB GNSS) fix was seen recently, browser fixes are ignored
   const localFreshUntil = useRef(0);
 
-  const secure = typeof window !== 'undefined' ? window.isSecureContext : false;
-  const geoSupported = typeof navigator !== 'undefined' && !!navigator.geolocation;
 
   // Fetch local map status
   useEffect(() => {
@@ -143,11 +124,19 @@ export function MapPage() {
         if (cancelled) return;
         // Keep object identity stable so the map-init effect (dep [mapInfo]) doesn't re-fire
         setMapInfo((prev) => (prev && JSON.stringify(prev) === JSON.stringify(data) ? prev : data));
-        setMapStatus((prev) => (data.ready ? (prev === 'Loading Local Map' ? prev : prev) : 'Map Data Missing'));
+        setMapStatus((prev) => {
+          if (data.ready) return prev === 'Loading Local Map' ? prev : prev;
+          return prev === 'Online Fallback Map' ? prev : 'Online Fallback Map';
+        });
       } catch {
         if (!cancelled) {
-          setMapInfo(null);
-          setMapStatus('Map Data Missing');
+          setMapInfo((prev) => prev ?? {
+            ready: false, format: 'none', attribution: '© OpenStreetMap contributors',
+            min_zoom: 0, max_zoom: 19, default_zoom: AERIS_DEFAULT_ZOOM,
+            default_center: { lat: AERIS_DEFAULT_CENTER[1], lng: AERIS_DEFAULT_CENTER[0], zoom: AERIS_DEFAULT_ZOOM },
+            bounds: null, size_bytes: null, offline_only: false, satellite_available: false,
+          });
+          setMapStatus((prev) => (prev === 'Online Fallback Map' ? prev : 'Online Fallback Map'));
         }
       }
     };
@@ -196,13 +185,18 @@ export function MapPage() {
     (async () => {
       ensurePmtilesProtocol();
       let style: unknown = null;
-      try {
-        const res = await fetch(AERIS_STYLE_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('style');
-        style = await res.json();
-      } catch {
-        if (!cancelled) setMapStatus('Map Data Missing');
-        return;
+      let usingFallback = !mapInfo.ready;
+      if (!usingFallback) {
+        try {
+          const res = await fetch(AERIS_STYLE_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('style');
+          style = await res.json();
+        } catch {
+          usingFallback = true;
+        }
+      }
+      if (usingFallback) {
+        style = buildOnlineFallbackStyle();
       }
       if (cancelled || !mapRef.current) return;
 
@@ -221,8 +215,9 @@ export function MapPage() {
         doubleClickZoom: true,
         keyboard: true,
         boxZoom: true,
-        attributionControl: { compact: true },
+        attributionControl: false,
       });
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
       mapInstance.current = map;
       (window as unknown as Record<string, unknown>).__aerisMapPageMap = map;
 
@@ -259,7 +254,7 @@ export function MapPage() {
             paint: { 'line-color': '#2563eb', 'line-opacity': 0.3, 'line-width': 1 },
           });
         }
-        setMapStatus(mapInfo.ready ? 'Offline Map Ready' : 'Map Data Missing');
+        setMapStatus(usingFallback ? 'Online Fallback Map' : 'Offline Map Ready');
       });
 
       map.on('error', (e) => {
@@ -289,15 +284,11 @@ export function MapPage() {
   }, [mapInfo]);
 
   const effectiveHeading = useMemo(() => {
-    if (typeof deviceHeading === 'number' && Number.isFinite(deviceHeading)) {
-      return { value: deviceHeading, source: headingSource || 'Device orientation' };
-    }
-    // GPS course over ground only when moving (not reliable when stationary)
     if (fix && typeof fix.heading === 'number' && Number.isFinite(fix.heading) && typeof fix.speed === 'number' && fix.speed > 0.5) {
       return { value: fix.heading, source: 'GPS course over ground' };
     }
     return { value: null as number | null, source: null as string | null };
-  }, [deviceHeading, headingSource, fix]);
+  }, [fix]);
 
   const acceptFix = useCallback((next: Fix, source: 'browser-geolocation' | 'usb-gnss-nmea') => {
     setFix(next);
@@ -352,110 +343,9 @@ export function MapPage() {
   useEffect(() => {
     if (!mapInfo || !fix) return;
     const inside = inBounds(fix.lat, fix.lng, mapInfo.bounds);
-    if (!mapInfo.ready) setMapStatus('Map Data Missing');
+    if (!mapInfo.ready) setMapStatus('Online Fallback Map');
     else if (inside === false) setMapStatus('Outside Available Map Coverage');
   }, [fix, mapInfo]);
-
-  const stopTracking = useCallback(() => {
-    if (watchId.current != null && navigator.geolocation) {
-      navigator.geolocation.clearWatch(watchId.current);
-      watchId.current = null;
-    }
-    if (orientationHandler.current) {
-      window.removeEventListener('deviceorientationabsolute' as any, orientationHandler.current as any);
-      window.removeEventListener('deviceorientation', orientationHandler.current as any, true);
-      orientationHandler.current = null;
-    }
-    setTracking(false);
-    setDeviceHeading(null);
-    setHeadingSource(null);
-    if (locationStatus === 'Active' || locationStatus === 'Requesting Location') {
-      setLocationStatus(permissionState === 'denied' ? 'Permission Denied' : 'Waiting for Permission');
-    }
-  }, [locationStatus, permissionState]);
-
-  const startTracking = useCallback(async () => {
-    setErrorMsg(null);
-    if (!secure) {
-      setLocationStatus('Location Unavailable');
-      setErrorMsg('Browser geolocation requires a secure context (HTTPS). Access the AERIS Dashboard over HTTPS with a trusted local certificate, or another supported secure-context method.');
-      return;
-    }
-    if (!geoSupported) {
-      setLocationStatus('Location Unavailable');
-      setErrorMsg('Browser geolocation is not supported in this browser/device.');
-      return;
-    }
-
-    setLocationStatus('Requesting Location');
-    setTracking(true);
-
-    // Heading from device orientation when available
-    const onOrient = (e: DeviceOrientationEvent) => {
-      let heading: number | null = null;
-      let src = 'Device orientation';
-      const anyE = e as any;
-      if (typeof anyE.webkitCompassHeading === 'number' && Number.isFinite(anyE.webkitCompassHeading)) {
-        heading = anyE.webkitCompassHeading; // iOS: degrees from north
-        src = 'Device compass';
-      } else if (e.absolute && typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
-        heading = (360 - e.alpha) % 360;
-        src = 'Device orientation (absolute)';
-      } else if (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
-        // relative; still show but less reliable
-        heading = (360 - e.alpha) % 360;
-        src = 'Device orientation';
-      }
-      if (heading != null) {
-        setDeviceHeading(heading);
-        setHeadingSource(src);
-      }
-    };
-    orientationHandler.current = onOrient;
-    try {
-      window.addEventListener('deviceorientationabsolute' as any, onOrient as any);
-      window.addEventListener('deviceorientation', onOrient as any, true);
-    } catch {
-      // ignore
-    }
-
-    watchId.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        const next: Fix = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null,
-          heading: typeof pos.coords.heading === 'number' && Number.isFinite(pos.coords.heading) ? pos.coords.heading : null,
-          speed: typeof pos.coords.speed === 'number' && Number.isFinite(pos.coords.speed) ? pos.coords.speed : null,
-          timestamp: pos.timestamp || Date.now(),
-        };
-        // A fresh hardware GNSS fix outranks the browser's (often coarse) position
-        if (Date.now() < localFreshUntil.current) return;
-        acceptFix(next, 'browser-geolocation');
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          setLocationStatus('Permission Denied');
-          setErrorMsg('Location permission denied. Enable location access for this site in your browser settings (Allow), then try again.');
-          stopTracking();
-        } else if (err.code === err.POSITION_UNAVAILABLE) {
-          setLocationStatus('Location Unavailable');
-          setErrorMsg('Location unavailable from the device/location provider. Ensure location services are enabled.');
-        } else if (err.code === err.TIMEOUT) {
-          setLocationStatus('GPS Signal Unavailable');
-          setErrorMsg('Location request timed out. Waiting for a valid GPS/location fix...');
-        } else {
-          setLocationStatus('Location Unavailable');
-          setErrorMsg('Unable to determine location.');
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 15000,
-      }
-    );
-  }, [geoSupported, secure, stopTracking, permissionState, acceptFix]);
 
   // One-shot probe of the local GNSS source so the panel can report it even before tracking starts
   useEffect(() => {
@@ -468,7 +358,6 @@ export function MapPage() {
 
   // Poll the local USB GNSS receiver while tracking — genuine offline satellite positioning
   useEffect(() => {
-    if (!tracking) return;
     let cancelled = false;
     const poll = async () => {
       try {
@@ -506,7 +395,7 @@ export function MapPage() {
         localPollId.current = null;
       }
     };
-  }, [tracking, acceptFix]);
+  }, [acceptFix]);
 
   // Cleanup tracking on unmount
   useEffect(() => {
@@ -537,15 +426,6 @@ export function MapPage() {
   const zoomOut = () => mapInstance.current?.zoomOut();
 
   const locationLabel = useMemo(() => locationStatus, [locationStatus]);
-  // A fix older than 60 s is not presented as live (polls update every 2 s while active)
-  const fixStale = fix != null && Date.now() - fix.timestamp > 60_000;
-  const sourceLabel =
-    fixSource === 'usb-gnss-nmea'
-      ? `USB GNSS (NMEA, offline)${gnssStatus?.port ? ` · ${gnssStatus.port}` : ''}${gnssStatus?.fix?.satellites != null ? ` · ${gnssStatus.fix.satellites} sats` : ''}`
-      : fixSource === 'browser-geolocation'
-        ? 'Browser geolocation'
-        : 'N/A';
-  const canStart = !tracking && locationStatus !== 'Active';
 
   return (
     <div className="h-full flex flex-col">
@@ -565,75 +445,25 @@ export function MapPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4 flex-1 min-h-0">
+        <div className="grid grid-cols-1 gap-4 flex-1 min-h-0">
           <div className="relative rounded-xl overflow-hidden min-h-[420px] border border-slate-200 bg-slate-100">
             <div ref={mapRef} className="h-full w-full z-0" />
             {!mapInfo && (
               <div className="absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-600 bg-slate-100/80">Loading local map configuration...</div>
             )}
             {mapInfo && !mapInfo.ready && (
-              <div className="absolute top-3 left-3 right-3 z-10 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-md px-3 py-2">
-                Offline map data is missing. Place aeris.pmtiles on the Raspberry Pi and reload. GPS coordinates may still be available, but street map details outside preloaded coverage or without local data cannot be shown.
+              <div className="absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)] bg-blue-50 border border-blue-200 text-blue-800 text-[11px] rounded px-2 py-1">
+                Online fallback map
               </div>
             )}
             <div className="absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
-              <button onClick={zoomIn} className="px-2.5 py-1.5 text-xs font-medium bg-white/95 border border-slate-200 rounded shadow-sm hover:bg-slate-50">Zoom In</button>
-              <button onClick={zoomOut} className="px-2.5 py-1.5 text-xs font-medium bg-white/95 border border-slate-200 rounded shadow-sm hover:bg-slate-50">Zoom Out</button>
+              <button onClick={zoomIn} className="w-8 h-8 text-sm font-semibold bg-white/95 border border-slate-200 rounded shadow-sm hover:bg-slate-50">+</button>
+              <button onClick={zoomOut} className="w-8 h-8 text-sm font-semibold bg-white/95 border border-slate-200 rounded shadow-sm hover:bg-slate-50">−</button>
               <button onClick={recenter} className="px-2.5 py-1.5 text-xs font-medium bg-white/95 border border-slate-200 rounded shadow-sm hover:bg-slate-50">Recenter Map</button>
               <button onClick={centerOnLocation} disabled={!fix} className="px-2.5 py-1.5 text-xs font-medium bg-blue-600 text-white border border-blue-700 rounded shadow-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">Center on My Location</button>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 overflow-y-auto">
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-slate-800">Live Location</h3>
-                {tracking ? (
-                  <button onClick={stopTracking} className="text-xs px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100">Stop Tracking</button>
-                ) : (
-                  <button onClick={startTracking} disabled={!canStart} className="text-xs px-2 py-1 rounded border border-blue-600 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">Start / Allow Location</button>
-                )}
-              </div>
-              <div className="grid grid-cols-1 gap-1.5 text-xs text-slate-700">
-                {fixStale && (
-                  <div className="text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1.5">
-                    Last update {fmtTime(fix.timestamp)} — stale fix (last-known position, not live).
-                  </div>
-                )}
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Latitude</span><span className="font-mono">{fmtCoord(fix?.lat, 'N', 'S')}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Longitude</span><span className="font-mono">{fmtCoord(fix?.lng, 'E', 'W')}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">GPS Accuracy</span><span>{fix?.accuracy != null ? `${Math.round(fix.accuracy)} m` : 'N/A'}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Source</span><span className="text-right">{sourceLabel}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Local GNSS</span><span className="text-right">{gnssStatus === null ? 'unknown' : gnssStatus.available ? (gnssStatus.fix ? `receiver on ${gnssStatus.port}` : `receiver on ${gnssStatus.port} — no fix yet`) : 'not detected (no USB GNSS)'}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Last Update</span><span className="text-right">{fmtTime(fix?.timestamp ?? null)}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Heading</span><span>{effectiveHeading.value != null ? `${Math.round(effectiveHeading.value)}°` : 'N/A'}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Heading Source</span><span className="text-right">{effectiveHeading.source || 'N/A'}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Tracking</span><span>{tracking ? 'Active watch' : 'Stopped'}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Permission</span><span className="capitalize">{permissionState}</span></div>
-              </div>
-            </div>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700 space-y-2">
-              <h3 className="text-sm font-semibold text-slate-800">Status &amp; Guidance</h3>
-              {errorMsg && <div className="text-red-700 bg-red-50 border border-red-100 rounded px-2 py-1.5">{errorMsg}</div>}
-              {!secure && (
-                <div className="text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1.5">
-                  Secure context required for browser geolocation. Use HTTPS to access this dashboard (local trusted certificate or another supported secure-context method). Ordinary HTTP over LAN IP may not allow geolocation.
-                </div>
-              )}
-              <ul className="list-disc pl-4 space-y-1 text-slate-600">
-                <li>Location comes only from real providers — never fabricated. Priority: a fresh fix from a locally attached USB GNSS receiver (backend endpoint /api/location/local, NMEA 0183, fully offline), otherwise the browser Geolocation API. The Raspberry Pi 4B has no built-in GNSS; without a USB GNSS receiver, browser geolocation usually cannot obtain a fix offline.</li>
-                <li>To grant persistent access: choose <b>Allow</b> when prompted. To change later, use browser site settings (lock/info icon) → Location → Allow.</li>
-                <li>Map uses only the locally hosted PMTiles vector archive served by AERIS (OpenStreetMap data). If outside preloaded coverage or map data is missing, street details may be unavailable; GPS coordinates can still be shown when available.</li>
-                <li>Heading cone appears only when valid heading data is available (device orientation/compass or GPS course while moving). Stationary GPS direction is not treated as compass heading.</li>
-              </ul>
-              <div className="pt-1 border-t border-slate-200">
-                <div><span className="font-semibold">Map source:</span> {mapInfo?.ready ? 'Offline PMTiles vector archive (OpenStreetMap)' : 'No local map data loaded'}</div>
-                <div><span className="font-semibold">Coverage bounds:</span> {mapInfo?.bounds ? mapInfo.bounds.map((n) => n.toFixed(4)).join(', ') : 'Not specified'}</div>
-                <div><span className="font-semibold">Attribution:</span> <span dangerouslySetInnerHTML={{ __html: mapInfo?.attribution || '© OpenStreetMap contributors' }} /></div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -647,6 +477,7 @@ export function MapPage() {
         }
         .maplibregl-map { font-family: inherit; background: #e5e7eb; }
         .aeris-map-marker { background: transparent; border: none; }
+        .maplibregl-ctrl-bottom-right { top: 10px !important; bottom: auto !important; }
       `}</style>
     </div>
   );

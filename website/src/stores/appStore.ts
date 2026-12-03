@@ -37,6 +37,7 @@ export interface SystemState {
   thermal?: any;
   detection?: any;
   lora?: any;
+  host?: any;
   recent_detections?: any[];
 }
 
@@ -258,15 +259,9 @@ export const useAppStore = create<AppState>()(
       setWsConnected: (connected) => set({ wsConnected: connected }),
       setSystemState: (system) => set((s) => {
         const detections = mapSystemToDetections(system);
-        const thermal = system?.thermal;
-        const env = {
-          temperature: typeof thermal?.avg_c === 'number' ? thermal.avg_c : (thermal?.available ? thermal?.avg_c ?? null : null),
-          condition: system?.sensor?.connected ? 'Thermal sensor connected' : 'Sensor unavailable',
-        };
         return {
           system,
           detections: detections.length ? detections : s.detections.filter((d) => d.source === 'mlx90640'),
-          environment: env,
         };
       }),
     }),

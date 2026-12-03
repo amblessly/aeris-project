@@ -7,6 +7,7 @@ No simulated sensor or radio data is generated.
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import shutil
 import subprocess
@@ -50,7 +51,6 @@ class DataManager:
         self._lock = threading.RLock()
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
-        self._state: dict[str, Any] = self._initial_state()
         self._subscribers: set[asyncio.Queue] = set()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._last_lora_tx = 0.0
@@ -59,6 +59,99 @@ class DataManager:
         self._wifi_verified: dict[str, Any] | None = None
         self._wifi_ap_ok_streak: int = 0
         self._wifi_ap_fail_streak: int = 0
+        self._cpu_prev_total: int | None = None
+        self._cpu_prev_idle: int | None = None
+        self._state: dict[str, Any] = self._initial_state()
+
+    def _get_host_stats(self) -> dict[str, Any]:
+        """Collect Raspberry Pi host stats from /proc and sysfs. Values are real readings; missing fields are null."""
+        stats: dict[str, Any] = {
+            "cpu_temp_c": None,
+            "cpu_percent": None,
+            "mem_percent": None,
+            "mem_used_mb": None,
+            "mem_total_mb": None,
+            "disk_percent": None,
+            "disk_used_gb": None,
+            "disk_total_gb": None,
+            "uptime_s": None,
+            "load_1": None,
+        }
+
+        try:
+            with open("/sys/class/thermal/thermal_zone0/temp", "r", encoding="utf-8") as f:
+                raw = f.read().strip()
+            if raw:
+                v = float(raw)
+                stats["cpu_temp_c"] = round(v / 1000.0, 1) if v > 1000 else round(v, 1)
+        except Exception:
+            pass
+
+        try:
+            with open("/proc/stat", "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("cpu "):
+                        parts = [int(x) for x in line.split()[1:]]
+                        idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
+                        total = sum(parts)
+                        if self._cpu_prev_total is not None and self._cpu_prev_idle is not None:
+                            dt = total - self._cpu_prev_total
+                            di = idle - self._cpu_prev_idle
+                            if dt > 0:
+                                stats["cpu_percent"] = round(max(0.0, min(100.0, (dt - di) * 100.0 / dt)), 1)
+                        self._cpu_prev_total = total
+                        self._cpu_prev_idle = idle
+                        break
+        except Exception:
+            pass
+
+        try:
+            meminfo: dict[str, int] = {}
+            with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                for line in f:
+                    if ":" not in line:
+                        continue
+                    k, v = line.split(":", 1)
+                    m = re.match(r"\s*(\d+)", v)
+                    if m:
+                        meminfo[k.strip()] = int(m.group(1))  # kB
+            total_kb = meminfo.get("MemTotal")
+            avail_kb = meminfo.get("MemAvailable")
+            if total_kb and avail_kb is not None and total_kb > 0:
+                used_kb = max(0, total_kb - avail_kb)
+                stats["mem_total_mb"] = round(total_kb / 1024.0, 0)
+                stats["mem_used_mb"] = round(used_kb / 1024.0, 0)
+                stats["mem_percent"] = round((used_kb / total_kb) * 100.0, 1)
+        except Exception:
+            pass
+
+        try:
+            st = os.statvfs("/")
+            total = st.f_frsize * st.f_blocks
+            free = st.f_frsize * st.f_bavail
+            used = max(0, total - free)
+            if total > 0:
+                stats["disk_total_gb"] = round(total / (1024 ** 3), 1)
+                stats["disk_used_gb"] = round(used / (1024 ** 3), 1)
+                stats["disk_percent"] = round((used / total) * 100.0, 1)
+        except Exception:
+            pass
+
+        try:
+            with open("/proc/uptime", "r", encoding="utf-8") as f:
+                first = f.read().strip().split()[0]
+            stats["uptime_s"] = int(float(first))
+        except Exception:
+            pass
+
+        try:
+            with open("/proc/loadavg", "r", encoding="utf-8") as f:
+                first = f.read().strip().split()[0]
+            stats["load_1"] = round(float(first), 2)
+        except Exception:
+            pass
+
+        return stats
 
     def _initial_state(self) -> dict[str, Any]:
         return {
@@ -101,6 +194,7 @@ class DataManager:
                 "transmitter": {"enabled": False, "initialized": False},
                 "receiver": {"available": False, "initialized": False},
             },
+            "host": self._get_host_stats(),
             "recent_detections": [],
         }
 
@@ -267,6 +361,7 @@ class DataManager:
                     "transmitter": lora_tx_status,
                     "receiver": self.lora_rx.status.to_dict(),
                 },
+                "host": self._get_host_stats(),
                 "recent_detections": recent,
             }
 

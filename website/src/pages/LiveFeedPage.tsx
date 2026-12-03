@@ -1,4 +1,3 @@
-import { Icon } from '../components/Icon';
 import { useAppStore } from '../stores/appStore';
 
 function tempColor(v: number, min: number, max: number) {
@@ -23,9 +22,9 @@ export function LiveFeedPage() {
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold text-slate-800">Live Thermal Feed (MLX90640)</h2>
         <div className="flex items-center gap-2 text-xs">
-          <span className={`w-2 h-2 rounded-full ${sensor?.connected ? 'bg-green-400' : 'bg-amber-400'}`} />
+          <span className={`w-2 h-2 rounded-full ${sensor?.connected ? 'bg-green-400' : 'bg-amber-400 animate-pulse'}`} />
           <span className={sensor?.connected ? 'text-aeris' : 'text-slate-500'}>
-            {!wsConnected ? 'Backend disconnected' : sensor?.connected ? 'Sensor connected' : 'Sensor disconnected'}
+            {!wsConnected ? 'Connecting...' : sensor?.connected ? 'Sensor connected' : 'Waiting for MLX90640'}
           </span>
         </div>
       </div>
@@ -56,14 +55,11 @@ export function LiveFeedPage() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center text-slate-400 p-8 text-center">
-            <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mb-4">
-              <Icon name="thermometer" className="text-4xl text-slate-500" />
-            </div>
-            <h3 className="text-lg font-medium text-slate-300 mb-2">No Live Thermal Data</h3>
-            <p className="text-sm text-slate-500 max-w-md mb-2">
-              {!wsConnected ? 'Not connected to the local AERIS backend.' : (sensor?.error || 'MLX90640 sensor is not connected or has not produced a valid 32×24 frame yet.')}
+            <div className="w-16 h-16 mb-4 rounded-full border-4 border-slate-700 border-t-cyan-400 animate-spin" />
+            <h3 className="text-lg font-medium text-slate-200 mb-1">Waiting for MLX90640...</h3>
+            <p className="text-sm text-slate-500 max-w-md">
+              {!wsConnected ? 'Connecting to AERIS backend...' : 'Waiting for thermal sensor data'}
             </p>
-            <p className="text-xs text-slate-500">No simulated or fabricated thermal readings are displayed.</p>
           </div>
         )}
       </div>

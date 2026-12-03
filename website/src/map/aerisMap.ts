@@ -13,6 +13,30 @@ export const AERIS_MAX_ZOOM = 16;
 export const AERIS_STYLE_URL = '/api/map/style.json';
 export const AERIS_MAP_STATUS_URL = '/api/map/status';
 
+/** Online raster fallback used when local PMTiles data is unavailable (dev convenience). */
+export function buildOnlineFallbackStyle(): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    name: 'AERIS Online Fallback',
+    sources: {
+      osm: {
+        type: 'raster',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        attribution: '© OpenStreetMap contributors',
+        maxzoom: 19,
+      },
+    },
+    layers: [
+      {
+        id: 'osm-raster',
+        type: 'raster',
+        source: 'osm',
+      },
+    ],
+  } as maplibregl.StyleSpecification;
+}
+
 let protocolRegistered = false;
 
 /** Register the pmtiles:// protocol with MapLibre exactly once. */

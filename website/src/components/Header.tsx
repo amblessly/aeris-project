@@ -2,16 +2,23 @@ import { useState, useRef, useEffect } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { Icon, IconFill } from './Icon';
 
+function formatUptime(seconds: number | null | undefined) {
+  if (seconds == null || !Number.isFinite(seconds)) return 'N/A';
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600).toString().padStart(2, '0');
+  const m = Math.floor((total % 3600) / 60).toString().padStart(2, '0');
+  const s = (total % 60).toString().padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
 export function Header() {
-  const { uav, missionTimeSeconds, toggleSidebar, setActiveTab, detections } = useAppStore();
+  const { system, wsConnected, toggleSidebar, setActiveTab, detections } = useAppStore();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  const h = Math.floor(missionTimeSeconds / 3600).toString().padStart(2, '0');
-  const m = Math.floor((missionTimeSeconds % 3600) / 60).toString().padStart(2, '0');
-  const s = (missionTimeSeconds % 60).toString().padStart(2, '0');
-  const missionTime = `${h}:${m}:${s}`;
+  const host = system?.host;
+  const hostReady = !!wsConnected && !!host;
 
   const newDetections = detections.filter(d => d.status === 'new');
   const acknowledgedDetections = detections.filter(d => d.status === 'acknowledged');
@@ -39,39 +46,34 @@ export function Header() {
 
       <div className="hidden md:flex flex-1 min-w-0 mx-4 overflow-x-auto hide-scrollbar">
         <div className="flex items-center gap-6 px-2 lg:px-4 text-xs">
-          <div className="flex items-center gap-2 shrink-0">
-            <IconFill name="battery-full" className="text-xl text-aeris" />
-            <div>
-              <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Battery</div>
-              <div className="font-mono font-semibold text-slate-800">{uav.battery != null ? `${Math.round(uav.battery)}%` : "N/A"}</div>
-            </div>
+          <div className="shrink-0">
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">CPU Temp</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.cpu_temp_c != null ? `${host.cpu_temp_c.toFixed(1)}°C` : 'N/A'}</div>
           </div>
           <div className="w-px h-6 bg-slate-200 shrink-0" />
           <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Alt (AMSL)</div>
-            <div className="font-mono font-semibold text-slate-800">{uav.altitude != null ? `${uav.altitude.toFixed(1)} m` : "N/A"}</div>
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">CPU Usage</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.cpu_percent != null ? `${host.cpu_percent.toFixed(1)}%` : 'N/A'}</div>
           </div>
           <div className="w-px h-6 bg-slate-200 shrink-0" />
           <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Speed</div>
-            <div className="font-mono font-semibold text-slate-800">{uav.speed != null ? `${uav.speed.toFixed(1)} m/s` : "N/A"}</div>
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Memory</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.mem_used_mb != null && host?.mem_total_mb != null ? `${Math.round(host.mem_used_mb)}/${Math.round(host.mem_total_mb)} MB` : 'N/A'}</div>
           </div>
           <div className="w-px h-6 bg-slate-200 shrink-0" />
           <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Heading</div>
-            <div className="font-mono font-semibold text-slate-800">{uav.heading != null ? `${Math.round(uav.heading)}°` : "N/A"}</div>
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Disk</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.disk_percent != null ? `${host.disk_percent.toFixed(1)}%` : 'N/A'}</div>
           </div>
           <div className="w-px h-6 bg-slate-200 shrink-0" />
           <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">GPS Position</div>
-            <div className="font-mono font-semibold text-slate-800">
-              {uav.lat != null && uav.lng != null ? `${uav.lat.toFixed(4)}°, ${uav.lng.toFixed(4)}°` : "N/A"}
-            </div>
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Uptime</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady ? formatUptime(host?.uptime_s) : 'N/A'}</div>
           </div>
           <div className="w-px h-6 bg-slate-200 shrink-0" />
           <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Mission Time</div>
-            <div className="font-mono font-semibold text-slate-800">{missionTime}</div>
+            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Load (1m)</div>
+            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.load_1 != null ? host.load_1.toFixed(2) : 'N/A'}</div>
           </div>
         </div>
       </div>

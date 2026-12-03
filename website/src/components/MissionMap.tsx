@@ -7,6 +7,7 @@ import {
   AERIS_MIN_ZOOM,
   AERIS_STYLE_URL,
   AERIS_MAP_STATUS_URL,
+  buildOnlineFallbackStyle,
   circlePolygonFC,
   ensurePmtilesProtocol,
   maplibregl,
@@ -122,7 +123,7 @@ export function MissionMap() {
 
   const [mapReady, setMapReady] = useState(false);
   const [mapMissing, setMapMissing] = useState(false);
-  const [mapFailed, setMapFailed] = useState(false);
+  const [mapFailed] = useState(false);
   const [livePin, setLivePin] = useState(false); // true while a validated live fix is shown
   const [liveSource, setLiveSource] = useState<'browser-geolocation' | 'usb-gnss-nmea' | null>(null);
   const [localGnss, setLocalGnss] = useState<LocalGnssStatus | null>(null);
@@ -345,25 +346,32 @@ export function MissionMap() {
     (async () => {
       let style: unknown = null;
       let cameraMaxZoom = AERIS_MAX_ZOOM;
+      let localReady = false;
       try {
-        const res = await fetch(AERIS_STYLE_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('style');
-        style = await res.json();
-        // Clamp the camera to the *effective* archive's real zoom ceiling:
-        // z16 for the HQ operational archive, z15 for the nationwide fallback.
-        try {
-          const sres = await fetch(AERIS_MAP_STATUS_URL, { cache: 'no-store' });
-          if (sres.ok) {
-            const info = (await sres.json()) as MapStatusInfo;
-            if (Number.isFinite(info.max_zoom)) cameraMaxZoom = Math.round(info.max_zoom);
-          }
-        } catch {
-          /* status unavailable — keep AERIS_MAX_ZOOM */
+        const sres = await fetch(AERIS_MAP_STATUS_URL, { cache: 'no-store' });
+        if (sres.ok) {
+          const info = (await sres.json()) as MapStatusInfo;
+          localReady = !!info.ready;
+          if (Number.isFinite(info.max_zoom)) cameraMaxZoom = Math.round(info.max_zoom);
         }
       } catch {
-        if (!cancelled) setMapFailed(true);
-        return;
+        /* status unavailable — try local style, then fallback */
       }
+
+      if (localReady) {
+        try {
+          const res = await fetch(AERIS_STYLE_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('style');
+          style = await res.json();
+        } catch {
+          style = buildOnlineFallbackStyle();
+          cameraMaxZoom = 19;
+        }
+      } else {
+        style = buildOnlineFallbackStyle();
+        cameraMaxZoom = 19;
+      }
+
       if (cancelled || !containerRef.current) return;
 
       map = new maplibregl.Map({
@@ -381,8 +389,9 @@ export function MissionMap() {
         doubleClickZoom: true,
         keyboard: true,
         boxZoom: true,
-        attributionControl: { compact: true },
+        attributionControl: false,
       });
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
       mapRef.current = map;
       // e2e/diagnostic handle (read-only usage; harmless in production)
       (window as unknown as Record<string, unknown>).__aerisMissionMap = map;
@@ -642,8 +651,8 @@ export function MissionMap() {
       <div ref={containerRef} className="h-full w-full z-0 rounded-xl overflow-hidden bg-slate-100" />
 
       {mapMissing && (
-        <div className="absolute top-16 left-4 right-4 z-10 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] rounded-md px-3 py-2">
-          Offline map data missing. Place aeris.pmtiles in data/maps on the Raspberry Pi and reload. GPS coordinates may still be available.
+        <div className="absolute top-16 left-4 z-10 max-w-[calc(100%-2rem)] bg-blue-50 border border-blue-200 text-blue-800 text-[11px] rounded px-2 py-1">
+          Online fallback map
         </div>
       )}
       {mapFailed && (
@@ -656,6 +665,9 @@ export function MissionMap() {
           Loading offline map…
         </div>
       )}
+      <style>{`
+        .maplibregl-ctrl-bottom-right { top: 10px !important; bottom: auto !important; }
+      `}</style>
     </div>
   );
 }
