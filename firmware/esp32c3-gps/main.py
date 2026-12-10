@@ -77,7 +77,13 @@ def ensure_wifi(force=False):
         return False
 
 
-def http_post_json(host, port, path, payload, token=""):
+def http_post_json_nonblocking(host, port, path, payload, token="", drain_uart_fn=None, budget_ms=1500):
+    """Non-blocking HTTP POST (poll-based) so UART can be drained while waiting."""
+    try:
+        import uselect as select
+    except Exception:
+        import select  # fallback name
+
     body = json.dumps(payload)
     headers = (
         "POST {} HTTP/1.1\r\n"
@@ -88,29 +94,83 @@ def http_post_json(host, port, path, payload, token=""):
     )
     if token:
         headers += "X-AERIS-GPS-TOKEN: {}\r\n".format(token)
-    req = headers + "\r\n" + body
+    req = (headers + "\r\n" + body).encode()
+
     addr = socket.getaddrinfo(host, port)[0][-1]
     s = socket.socket()
+    poller = select.poll()
+    poller.register(s, select.POLLOUT)
+    start = time.ticks_ms()
+
+    def elapsed():
+        return time.ticks_diff(time.ticks_ms(), start)
+
     try:
-        s.settimeout(4)
-        s.connect(addr)
-        s.send(req.encode())
-        # read small response
-        resp = b""
+        s.setblocking(False)
         try:
-            while True:
-                chunk = s.recv(256)
-                if not chunk:
-                    break
-                resp += chunk
-                if len(resp) > 1024:
-                    break
-        except Exception:
-            pass
-        # parse status code
+            s.connect(addr)
+        except OSError as e:
+            # EINPROGRESS/errno 115/119 is expected for non-blocking connect
+            if getattr(e, 'errno', None) not in (115, 119, None):
+                # MicroPython sometimes raises OSError with no errno for in-progress; continue to poll
+                pass
+
+        # wait for connect
+        while True:
+            if drain_uart_fn:
+                drain_uart_fn()
+            if elapsed() > budget_ms:
+                raise OSError('connect_timeout')
+            ev = poller.poll(50)
+            if ev:
+                break
+
+        # send
+        sent = 0
+        poller.modify(s, select.POLLOUT)
+        while sent < len(req):
+            if drain_uart_fn:
+                drain_uart_fn()
+            if elapsed() > budget_ms:
+                raise OSError('send_timeout')
+            ev = poller.poll(50)
+            if not ev:
+                continue
+            try:
+                n = s.send(req[sent:])
+                if n:
+                    sent += n
+            except OSError as e:
+                if getattr(e, 'errno', None) in (11, 115, 119):
+                    continue
+                raise
+
+        # receive status line / small response
+        resp = b''
+        poller.modify(s, select.POLLIN)
+        while len(resp) < 512:
+            if drain_uart_fn:
+                drain_uart_fn()
+            if elapsed() > budget_ms:
+                break
+            ev = poller.poll(50)
+            if not ev:
+                continue
+            try:
+                chunk = s.recv(128)
+            except OSError as e:
+                if getattr(e, 'errno', None) in (11, 115, 119):
+                    continue
+                break
+            if not chunk:
+                break
+            resp += chunk
+            if b'\r\n\r\n' in resp:
+                break
+
         code = None
         try:
-            first = resp.split(b"\r\n", 1)[0]
+            first = resp.split(b'\r\n', 1)[0]
             parts = first.split()
             if len(parts) >= 2:
                 code = int(parts[1])
@@ -118,6 +178,10 @@ def http_post_json(host, port, path, payload, token=""):
             pass
         return code, resp[:200]
     finally:
+        try:
+            poller.unregister(s)
+        except Exception:
+            pass
         try:
             s.close()
         except Exception:
@@ -241,6 +305,9 @@ def build_payload():
     has_fix = (lat is not None and lng is not None and fix_quality > 0 and fix_mode >= 2)
     if not rmc_valid and lat is not None and fix_quality > 0:
         has_fix = True
+    # Never report a stale/expired fix as valid. If NMEA stops, fix must expire.
+    if not nmea_fresh:
+        has_fix = False
     gps_module_connected = bool(nmea_fresh)
     ip = ""
     try:
@@ -279,6 +346,36 @@ def build_payload():
     }
 
 
+def drain_gps_uart():
+    """Drain UART bytes and parse NMEA lines. Keeps fixed-size buffer (no unbounded growth)."""
+    global buf, nmea_count, bad
+    n = uart.any()
+    if not n:
+        return
+    data = uart.read(n)
+    if not data:
+        return
+    buf += data
+    # Guard against runaway buffer if no newline arrives (corrupted stream).
+    if len(buf) > 4096:
+        buf = buf[-2048:]
+    while b'\n' in buf:
+        raw, buf = buf.split(b'\n', 1)
+        raw = raw.replace(b'\r', b'')
+        if not raw.startswith(b'$'):
+            continue
+        line = raw.decode('utf-8', 'ignore').strip()
+        # Debug-only USB serial output (laptop). NOT the RPi data path.
+        try:
+            sys.stdout.write(line + '\n')
+        except Exception:
+            pass
+        if parse_line(line):
+            nmea_count += 1
+        else:
+            bad += 1
+
+
 # Boot
 try:
     wlan.active(True)
@@ -300,41 +397,22 @@ log({
 while True:
     try:
         ensure_wifi()
-
-        n = uart.any()
-        if n:
-            data = uart.read(n)
-            if data:
-                buf += data
-                while b'\n' in buf:
-                    raw, buf = buf.split(b'\n', 1)
-                    raw = raw.replace(b'\r', b'')
-                    if not raw.startswith(b'$'):
-                        continue
-                    line = raw.decode('utf-8', 'ignore').strip()
-                    # Debug-only USB serial output (laptop). NOT the RPi data path.
-                    try:
-                        sys.stdout.write(line + '\n')
-                    except Exception:
-                        pass
-                    if parse_line(line):
-                        nmea_count += 1
-                    else:
-                        bad += 1
-        else:
-            time.sleep_ms(20)
+        had = uart.any()
+        drain_gps_uart()
+        if not had:
+            time.sleep_ms(10)
 
         now = time.ticks_ms()
 
-        # Periodic HTTP heartbeat/status to Raspberry Pi
+        # Periodic HTTP heartbeat/status to Raspberry Pi (non-blocking, drains UART while waiting)
         if time.ticks_diff(now, last_post) >= HTTP_POST_MS:
             last_post = now
             if wlan.isconnected():
                 try:
-                    payload = build_payload()
-                    code, _ = http_post_json(
+                    payload = build_payload()  # latest snapshot; stale NMEA => no fix
+                    code, _ = http_post_json_nonblocking(
                         AERIS_SERVER_HOST, AERIS_SERVER_PORT, AERIS_GPS_INGEST_PATH,
-                        payload, AERIS_GPS_INGEST_TOKEN
+                        payload, AERIS_GPS_INGEST_TOKEN, drain_uart_fn=drain_gps_uart, budget_ms=1500
                     )
                     if code and 200 <= code < 300:
                         post_ok += 1

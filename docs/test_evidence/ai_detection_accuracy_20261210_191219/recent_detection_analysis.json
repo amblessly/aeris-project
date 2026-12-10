@@ -1,0 +1,624 @@
+{
+  "sample_n": 120,
+  "confidence": {
+    "min": 0.179,
+    "max": 0.852,
+    "mean": 0.3993,
+    "median": 0.4005
+  },
+  "hot_pixels": {
+    "min": 1,
+    "max": 44,
+    "mean": 4.008
+  },
+  "max_c": {
+    "min": 20.0,
+    "max": 28.0,
+    "mean": 23.137
+  },
+  "avg_c": {
+    "min": 16.91,
+    "max": 23.84,
+    "mean": 19.438
+  },
+  "detection_log_intervals_s": {
+    "min": 2.0024,
+    "max": 10.8942,
+    "mean": 3.3328,
+    "median": 2.3164
+  },
+  "recent_region_samples": [
+    {
+      "id": 19719,
+      "ts": 1796901270.357012,
+      "confidence": 0.336,
+      "hot_pixels": 4,
+      "max_c": 23.5,
+      "avg_c": 19.32,
+      "region_count": 2,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 0,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 0.5,
+            "x_norm": 0.0,
+            "y_norm": 0.0714
+          },
+          "max_c": 23.5,
+          "mean_c": 22.88,
+          "delta_c": 0.64,
+          "confidence": 0.336,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 2,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 2.5,
+            "x_norm": 0.1429,
+            "y_norm": 0.3571
+          },
+          "max_c": 22.75,
+          "mean_c": 22.38,
+          "delta_c": -0.02,
+          "confidence": 0.25,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 21.82
+    },
+    {
+      "id": 19718,
+      "ts": 1796901268.1487906,
+      "confidence": 0.239,
+      "hot_pixels": 3,
+      "max_c": 23.0,
+      "avg_c": 18.98,
+      "region_count": 2,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 1,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 1.0,
+            "x_norm": 0.0,
+            "y_norm": 0.1429
+          },
+          "max_c": 23.0,
+          "mean_c": 23.0,
+          "delta_c": 0.25,
+          "confidence": 0.239,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 3,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 3.0,
+            "x_norm": 0.1429,
+            "y_norm": 0.4286
+          },
+          "max_c": 22.5,
+          "mean_c": 22.5,
+          "delta_c": -0.2,
+          "confidence": 0.197,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 21.48
+    },
+    {
+      "id": 19717,
+      "ts": 1796901265.9500005,
+      "confidence": 0.257,
+      "hot_pixels": 4,
+      "max_c": 23.0,
+      "avg_c": 19.14,
+      "region_count": 2,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 2,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 2.5,
+            "x_norm": 0.1429,
+            "y_norm": 0.3571
+          },
+          "max_c": 22.75,
+          "mean_c": 22.25,
+          "delta_c": -0.18,
+          "confidence": 0.257,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 1,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 1.0,
+            "x_norm": 0.0,
+            "y_norm": 0.1429
+          },
+          "max_c": 23.0,
+          "mean_c": 23.0,
+          "delta_c": 0.27,
+          "confidence": 0.234,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 21.64
+    },
+    {
+      "id": 19716,
+      "ts": 1796901263.8087926,
+      "confidence": 0.308,
+      "hot_pixels": 5,
+      "max_c": 23.25,
+      "avg_c": 19.68,
+      "region_count": 3,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 0,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 0.5,
+            "x_norm": 0.0,
+            "y_norm": 0.0714
+          },
+          "max_c": 23.25,
+          "mean_c": 22.88,
+          "delta_c": 0.6,
+          "confidence": 0.308,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 2,
+            "y_min": 1,
+            "x_max": 2,
+            "y_max": 2
+          },
+          "centroid": {
+            "x": 2.0,
+            "y": 1.5,
+            "x_norm": 0.2857,
+            "y_norm": 0.2143
+          },
+          "max_c": 22.75,
+          "mean_c": 22.5,
+          "delta_c": 0.95,
+          "confidence": 0.319,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 3,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 3,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 3.0,
+            "x_norm": 0.1429,
+            "y_norm": 0.4286
+          },
+          "max_c": 23.25,
+          "mean_c": 23.25,
+          "delta_c": 0.58,
+          "confidence": 0.25,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 22.18
+    },
+    {
+      "id": 19715,
+      "ts": 1796901261.5352793,
+      "confidence": 0.366,
+      "hot_pixels": 3,
+      "max_c": 24.5,
+      "avg_c": 20.8,
+      "region_count": 3,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 1,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 1.0,
+            "x_norm": 0.0,
+            "y_norm": 0.1429
+          },
+          "max_c": 24.5,
+          "mean_c": 24.5,
+          "delta_c": 1.85,
+          "confidence": 0.366,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 3,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 3.0,
+            "x_norm": 0.1429,
+            "y_norm": 0.4286
+          },
+          "max_c": 24.25,
+          "mean_c": 24.25,
+          "delta_c": 1.62,
+          "confidence": 0.336,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 3,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 7,
+            "y_min": 7,
+            "x_max": 7,
+            "y_max": 7
+          },
+          "centroid": {
+            "x": 7.0,
+            "y": 7.0,
+            "x_norm": 1.0,
+            "y_norm": 1.0
+          },
+          "max_c": 19.0,
+          "mean_c": 19.0,
+          "delta_c": 4.07,
+          "confidence": 0.406,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 23.3
+    },
+    {
+      "id": 19714,
+      "ts": 1796901259.2653935,
+      "confidence": 0.356,
+      "hot_pixels": 3,
+      "max_c": 24.25,
+      "avg_c": 20.48,
+      "region_count": 3,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 1,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 1.0,
+            "x_norm": 0.0,
+            "y_norm": 0.1429
+          },
+          "max_c": 24.25,
+          "mean_c": 24.25,
+          "delta_c": 1.7,
+          "confidence": 0.356,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 3,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 3.0,
+            "x_norm": 0.1429,
+            "y_norm": 0.4286
+          },
+          "max_c": 24.0,
+          "mean_c": 24.0,
+          "delta_c": 1.47,
+          "confidence": 0.325,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 3,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 7,
+            "y_min": 7,
+            "x_max": 7,
+            "y_max": 7
+          },
+          "centroid": {
+            "x": 7.0,
+            "y": 7.0,
+            "x_norm": 1.0,
+            "y_norm": 1.0
+          },
+          "max_c": 18.25,
+          "mean_c": 18.25,
+          "delta_c": 3.52,
+          "confidence": 0.364,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 22.98
+    },
+    {
+      "id": 19713,
+      "ts": 1796901257.039087,
+      "confidence": 0.506,
+      "hot_pixels": 5,
+      "max_c": 24.0,
+      "avg_c": 20.53,
+      "region_count": 2,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 4,
+            "y_min": 5,
+            "x_max": 4,
+            "y_max": 6
+          },
+          "centroid": {
+            "x": 4.0,
+            "y": 5.5,
+            "x_norm": 0.5714,
+            "y_norm": 0.7857
+          },
+          "max_c": 24.0,
+          "mean_c": 23.62,
+          "delta_c": 2.92,
+          "confidence": 0.506,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 7,
+            "y_min": 7,
+            "x_max": 7,
+            "y_max": 7
+          },
+          "centroid": {
+            "x": 7.0,
+            "y": 7.0,
+            "x_norm": 1.0,
+            "y_norm": 1.0
+          },
+          "max_c": 18.0,
+          "mean_c": 18.0,
+          "delta_c": 3.45,
+          "confidence": 0.358,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 23.03
+    },
+    {
+      "id": 19712,
+      "ts": 1796901254.7790658,
+      "confidence": 0.35,
+      "hot_pixels": 2,
+      "max_c": 23.5,
+      "avg_c": 20.11,
+      "region_count": 1,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 2,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 2.5,
+            "x_norm": 0.1429,
+            "y_norm": 0.3571
+          },
+          "max_c": 23.5,
+          "mean_c": 23.38,
+          "delta_c": 1.17,
+          "confidence": 0.35,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 22.61
+    },
+    {
+      "id": 19711,
+      "ts": 1796901250.6881561,
+      "confidence": 0.455,
+      "hot_pixels": 3,
+      "max_c": 25.0,
+      "avg_c": 21.25,
+      "region_count": 1,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 2,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 2,
+            "x_max": 1,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.0,
+            "y": 2.5,
+            "x_norm": 0.1429,
+            "y_norm": 0.3571
+          },
+          "max_c": 25.0,
+          "mean_c": 24.62,
+          "delta_c": 2.19,
+          "confidence": 0.455,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 23.75
+    },
+    {
+      "id": 19710,
+      "ts": 1796901248.5053034,
+      "confidence": 0.491,
+      "hot_pixels": 4,
+      "max_c": 24.75,
+      "avg_c": 20.54,
+      "region_count": 2,
+      "regions": [
+        {
+          "id": 1,
+          "pixels": 3,
+          "bbox": {
+            "x_min": 1,
+            "y_min": 2,
+            "x_max": 2,
+            "y_max": 3
+          },
+          "centroid": {
+            "x": 1.33,
+            "y": 2.33,
+            "x_norm": 0.1905,
+            "y_norm": 0.3333
+          },
+          "max_c": 24.75,
+          "mean_c": 23.92,
+          "delta_c": 1.76,
+          "confidence": 0.491,
+          "size_class": "small",
+          "label": "small_warm_region"
+        },
+        {
+          "id": 2,
+          "pixels": 1,
+          "bbox": {
+            "x_min": 0,
+            "y_min": 1,
+            "x_max": 0,
+            "y_max": 1
+          },
+          "centroid": {
+            "x": 0.0,
+            "y": 1.0,
+            "x_norm": 0.0,
+            "y_norm": 0.1429
+          },
+          "max_c": 24.0,
+          "mean_c": 24.0,
+          "delta_c": 1.38,
+          "confidence": 0.315,
+          "size_class": "small",
+          "label": "small_warm_region"
+        }
+      ],
+      "background_ready": true,
+      "threshold_c": 23.04
+    }
+  ]
+}

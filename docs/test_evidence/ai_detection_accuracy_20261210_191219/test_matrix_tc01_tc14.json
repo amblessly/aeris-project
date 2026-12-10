@@ -1,0 +1,146 @@
+[
+  {
+    "tc": "TC-01",
+    "name": "Empty-scene baseline (no target present)",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant to confirm scene is empty (no person/warm target in FOV) and to control environment. Agent cannot visually confirm scene.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-02",
+    "name": "Human presence detection - near distance",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant to enter sensor FOV at near distance; agent cannot physically position a person.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-03",
+    "name": "Human presence detection - medium distance",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant at medium distance.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-04",
+    "name": "Human presence detection - far distance",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant at far distance.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-05",
+    "name": "Human position - center of FOV",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant positioned at center.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-06",
+    "name": "Human position - edge/corner of FOV",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant positioned at edge/corner.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-07",
+    "name": "Human position - entering/leaving FOV (partial)",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires authorized human participant movement.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-08",
+    "name": "Different environmental temperature condition",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires controlled ambient temperature change and authorized participant; not safely/controllably executable by agent alone.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-09",
+    "name": "Non-human warm object detection (false-positive source)",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires placement of a warm non-human object by an authorized person with ground-truth labeling; agent cannot physically place objects.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-10",
+    "name": "Repeated detection trials (same condition)",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Depends on controlled condition setup with human participant/object.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-11",
+    "name": "Detection consistency over time",
+    "category": "Controlled",
+    "status": "PARTIAL",
+    "reason": "Live system consistency observed from real running service (12 API samples + DB history). Not a labeled ground-truth consistency test because scene ground truth was not confirmed.",
+    "trials_planned": 10,
+    "trials_executed": 12,
+    "evidence": [
+      "live_frame_samples_12x1s.json",
+      "recent_detection_analysis.json",
+      "db_snapshot.json"
+    ]
+  },
+  {
+    "tc": "TC-12",
+    "name": "False-positive evaluation",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires confirmed empty-scene / non-human warm-object ground truth. No controlled ground-truth labels collected.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-13",
+    "name": "False-negative evaluation",
+    "category": "Controlled",
+    "status": "BLOCKED",
+    "reason": "Requires confirmed human-present ground truth. No controlled human-present trials executed.",
+    "trials_planned": 10,
+    "trials_executed": 0,
+    "evidence": []
+  },
+  {
+    "tc": "TC-14",
+    "name": "Safe field testing",
+    "category": "Field",
+    "status": "NOT_EXECUTED",
+    "reason": "Not performed. Field testing requires safe/authorized field conditions and human coordination; not possible/safe to execute autonomously.",
+    "trials_planned": 0,
+    "trials_executed": 0,
+    "evidence": []
+  }
+]

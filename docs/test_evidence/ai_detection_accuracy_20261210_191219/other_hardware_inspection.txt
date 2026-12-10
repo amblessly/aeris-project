@@ -1,0 +1,34 @@
+=== SERIAL DEVICES ===
+ls: cannot access '/dev/ttyUSB*': No such file or directory
+lrwxrwxrwx  1 root root          8 Dec 10 17:20 /dev/serial0 -> ttyAMA10
+crw-rw----+ 1 root plugdev 166,  0 Dec 10 18:10 /dev/ttyACM0
+crw-rw----  1 root dialout 204, 64 Dec 10 17:20 /dev/ttyAMA0
+crw-rw----  1 root dialout 204, 74 Dec 10 17:20 /dev/ttyAMA10
+
+/dev/serial:
+total 0
+drwxr-xr-x  4 root root   80 Dec 10 18:10 .
+drwxr-xr-x 18 root root 4540 Dec 10 18:10 ..
+drwxr-xr-x  2 root root   60 Dec 10 18:10 by-id
+drwxr-xr-x  2 root root   80 Dec 10 18:10 by-path
+=== SPI DEVICES ===
+crw-rw---- 1 root spi 153, 0 Dec 10 17:20 /dev/spidev0.0
+crw-rw---- 1 root spi 153, 1 Dec 10 17:20 /dev/spidev0.1
+=== USB ===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 013: ID 25a7:fa7c Areson Technology Corp 2.4G Wireless Receiver
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0e8d:7612 MediaTek Inc. MT7612U 802.11a/b/g/n/ac Wireless Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 003: ID 303a:1001 Espressif USB JTAG/serial debug unit
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== GPIO CHIP ===
+crw-rw----+ 1 root gpio 254,  0 Dec 10 17:20 /dev/gpiochip0
+crw-rw----+ 1 root gpio 254, 10 Dec 10 17:20 /dev/gpiochip10
+crw-rw----+ 1 root gpio 254, 11 Dec 10 17:20 /dev/gpiochip11
+crw-rw----+ 1 root gpio 254, 12 Dec 10 17:20 /dev/gpiochip12
+crw-rw----+ 1 root gpio 254, 13 Dec 10 17:20 /dev/gpiochip13
+lrwxrwxrwx  1 root root       9 Dec 10 17:20 /dev/gpiochip4 -> gpiochip0
+=== LORA/GPS related dmesg (last 50 lines filtered) ===
+[    3.901497] cdc_acm 3-1:1.0: ttyACM0: USB ACM device
+[ 2720.475593] cdc_acm 3-1:1.0: ttyACM0: USB ACM device

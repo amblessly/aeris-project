@@ -1,0 +1,86 @@
+[
+  {
+    "id": "TV-01",
+    "name": "I2C bus availability",
+    "result": "PASS",
+    "evidence": "hardware_inspection.txt",
+    "notes": " /dev/i2c-1 present (crw-rw---- root i2c). i2cdetect shows device at 0x69 on bus 1."
+  },
+  {
+    "id": "TV-02",
+    "name": "AMG8833 address verification (expected 0x69)",
+    "result": "PASS",
+    "evidence": "hardware_inspection.txt, api_thermal_latest.json",
+    "notes": "i2cdetect shows 0x69; API reports address 0x69; config AERIS_AMG8833_I2C_ADDRESS=0x69 (default)."
+  },
+  {
+    "id": "TV-03",
+    "name": "Sensor connection status (live)",
+    "result": "PASS",
+    "evidence": "api_status.json, api_thermal_latest.json",
+    "notes": "sensor.connected=true, state=connected, driver=Adafruit_AMG88xx, frames_read=14461 at inspection time."
+  },
+  {
+    "id": "TV-04",
+    "name": "Actual 8x8 thermal frame availability",
+    "result": "PASS",
+    "evidence": "api_thermal_latest.json, live_frame_samples_12x1s.json",
+    "notes": "Live API returned 8x8 pixel arrays (64 values) with real temperatures."
+  },
+  {
+    "id": "TV-05",
+    "name": "Actual temperature readings validity (not frozen/invalid)",
+    "result": "PASS",
+    "evidence": "live_frame_samples_12x1s.json, thermal_poll_rate_from_db.json",
+    "notes": "12 samples over ~12s showed changing timestamps and changing min/max/avg/pixel values; no invalid pixels reported (valid_pixels=64, invalid_pixels=0)."
+  },
+  {
+    "id": "TV-06",
+    "name": "Sensor poll frequency (configured vs observed)",
+    "result": "PARTIAL / FINDING",
+    "evidence": "db_snapshot.json, thermal_poll_rate_from_db.json, code_hashes.json",
+    "notes": "Configured AMG8833_POLL_HZ=5.0 (config). DB-observed thermal_readings interval over last 60 rows: avg 0.5612s (~1.782 Hz), min 0.3047s, max 1.7265s. Actual loop rate is lower than configured poll rate; likely due to per-iteration work (DB/logging/LoRa/wifi/GPS)."
+  },
+  {
+    "id": "TV-07",
+    "name": "Detection processing status",
+    "result": "PASS",
+    "evidence": "api_status.json, live_frame_samples_12x1s.json",
+    "notes": "Detection object present in API state; detection.available=true; detection_type=thermal_object/none observed in live samples."
+  },
+  {
+    "id": "TV-08",
+    "name": "Detection event generation/logging",
+    "result": "PASS (mechanism observed)",
+    "evidence": "db_snapshot.json, recent_detection_analysis.json",
+    "notes": "detection_events table has 19652 rows; latest events recorded during inspection window (IDs 19650-19652). Logging occurs when person_detected=true and >=2s since last log (per code)."
+  },
+  {
+    "id": "TV-09",
+    "name": "API and dashboard connectivity",
+    "result": "PASS",
+    "evidence": "api_status.json, api_thermal_latest.json, api_detections.json, api_system.json, service_status.txt",
+    "notes": "uvicorn service active on port 5000; /api/status, /api/thermal/latest, /api/detections, /api/system responded with real JSON."
+  },
+  {
+    "id": "TV-10",
+    "name": "Database logging/writability",
+    "result": "PASS",
+    "evidence": "db_snapshot.json",
+    "notes": "SQLite DB exists (data/aeris.db, ~193MB). Tables present: thermal_readings(251272), detection_events(19652), lora_transmissions(45516). Recent rows confirm ongoing writes."
+  },
+  {
+    "id": "TV-11",
+    "name": "Detection response-time proxy (frame->API availability)",
+    "result": "PASS (proxy)",
+    "evidence": "live_frame_samples_12x1s.json",
+    "notes": "Live API samples showed frame_age_s=0.0 for all 12 samples, indicating API served the latest frame with negligible staleness at read time. This is a proxy, not end-to-end human-entry-to-alert latency."
+  },
+  {
+    "id": "TV-12",
+    "name": "Code/implementation inspection vs documented method",
+    "result": "PASS (with notes)",
+    "evidence": "code_hashes.json, source files",
+    "notes": "Implementation matches heuristic thermal-region detection: AMG8833 read via Adafruit_AMG88xx, 8x8 frame validation, per-pixel EMA background, warm mask (delta/abs thresholds), 4-neighborhood connected components, confidence heuristic, detection_type='thermal_object', note states 'not human identification'."
+  }
+]

@@ -1,0 +1,48 @@
+=== AERIS SERVICE ===
+● aeris.service - AERIS Local Server (Raspberry Pi Ground Station)
+     Loaded: loaded (/etc/systemd/system/aeris.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 17:20:15 PST; 1h 52min ago
+ Invocation: d259b11e8f4a4243a38de2bb655432a4
+       Docs: file:/home/piaeris/Documents/aeris-project/docs/AERIS_AUTOSTART_SERVICE.md
+   Main PID: 1007 (python3)
+      Tasks: 12 (limit: 4805)
+        CPU: 20min 13.180s
+     CGroup: /system.slice/aeris.service
+             └─1007 /usr/bin/python3 -m uvicorn app.dashboard.routes:app --host 0.0.0.0 --port 5000
+
+Dec 10 19:12:12 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:14 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:16 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:18 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:20 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:22 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:24 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:26 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:28 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 19:12:30 raspberrypi aeris[1007]: INFO:     127.0.0.1:55722 - "GET /api/location/local HTTP/1.1" 200 OK
+=== NETWORK MONITOR ===
+● aeris-network-monitor.service - AERIS Network Monitor (ALFA AP health/recovery)
+     Loaded: loaded (/etc/systemd/system/aeris-network-monitor.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 17:20:27 PST; 1h 52min ago
+ Invocation: ba9e97378b4f40bb80c2c48e21bd809f
+   Main PID: 1919 (bash)
+      Tasks: 2 (limit: 4805)
+        CPU: 1min 6.902s
+     CGroup: /system.slice/aeris-network-monitor.service
+             ├─  1919 bash /home/piaeris/Documents/aeris-project/scripts/aeris-network-monitor.sh
+             └─288278 sleep 10
+
+Dec 10 17:20:27 raspberrypi systemd[1]: Started aeris-network-monitor.service - AERIS Network Monitor (ALFA AP health/recovery).
+=== LISTENING ===
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                  
+LISTEN 0      32       192.168.4.1:53         0.0.0.0:*                                            
+LISTEN 0      512        127.0.0.1:49374      0.0.0.0:*    users:(("opencode-cli",pid=12107,fd=21))
+LISTEN 0      2048         0.0.0.0:5000       0.0.0.0:*    users:(("python3",pid=1007,fd=15))      
+LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*                                            
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*                                            
+LISTEN 0      4096            [::]:111           [::]:*                                            
+LISTEN 0      128             [::]:22            [::]:*                                            
+LISTEN 0      16                 *:5900             *:*                                            
+=== PYTHON PROCESS ===
+UID          PID    PPID  C STIME TTY          TIME CMD
+piaeris     1007       1  4 17:25 ?        00:04:53 /usr/bin/python3 -m uvicorn app.dashboard.routes:app --host 0.0.0.0 --port 5000

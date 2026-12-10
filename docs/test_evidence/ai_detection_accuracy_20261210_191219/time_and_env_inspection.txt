@@ -1,0 +1,17 @@
+=== timedatectl ===
+               Local time: Thu 2026-12-10 19:15:28 PST
+           Universal time: Thu 2026-12-10 11:15:28 UTC
+                 RTC time: Thu 2026-12-10 11:15:28
+                Time zone: Asia/Manila (PST, +0800)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+=== date ===
+2026-12-10T19:15:28+08:00
+=== hwclock ===
+/bin/bash: line 4: hwclock: command not found
+=== python3 system ===
+Python 3.13.5
+=== adafruit libs ===
+Adafruit_AMG88xx ok
+Adafruit_GPIO ok

@@ -1,0 +1,34 @@
+{
+  "app/sensors/amg8833.py": {
+    "sha256": "a42ca7c545bd0de0e7cdf875fd60dd033900fa5eb3c40f702b4204f026651dff",
+    "bytes": 10824
+  },
+  "app/sensors/thermal_processing.py": {
+    "sha256": "ddb61e5fb142a17a4fb42cac546b14707b9e8d2b48e7976846f0644d35336c42",
+    "bytes": 10342
+  },
+  "app/ai/human_detection.py": {
+    "sha256": "d1af85e2abdd29c108a61e9f05acc7be19437e6b94eac97fd91354997870c59d",
+    "bytes": 876
+  },
+  "app/services/data_manager.py": {
+    "sha256": "0073ead188b3d96fe40c797a7823ee8206c3f30eec708b21b3224b663a2d1f40",
+    "bytes": 65464
+  },
+  "app/storage/database.py": {
+    "sha256": "94b3a71a9dcf7a784047ee7d79f0729250fb53a2061b101a77e136561497c0ad",
+    "bytes": 5155
+  },
+  "app/dashboard/routes.py": {
+    "sha256": "84367593357fc8b5296457686a83d0dac5a589eacfed8bec27d90657055447d0",
+    "bytes": 20571
+  },
+  "app/config.py": {
+    "sha256": "78be2e154d8b6cc3b9ba33e2c9cf96c42bc8068dcac5881b5fc6d7909e154db4",
+    "bytes": 7663
+  },
+  "app/main.py": {
+    "sha256": "ec6132e0f125dfa24793847e26860bb873241ade23e044f779b3f05bb1fcbc60",
+    "bytes": 138
+  }
+}

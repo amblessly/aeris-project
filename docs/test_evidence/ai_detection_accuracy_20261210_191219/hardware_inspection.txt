@@ -1,0 +1,47 @@
+=== I2C BUS 1 DETECT ===
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- 69 -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+=== I2C DEVICES ===
+crw-rw---- 1 root i2c 89,  1 Dec 10 17:20 /dev/i2c-1
+crw-rw---- 1 root i2c 89, 13 Dec 10 17:20 /dev/i2c-13
+crw-rw---- 1 root i2c 89, 14 Dec 10 17:20 /dev/i2c-14
+=== I2C BUS 1 FUNCS ===
+Functionalities implemented by /dev/i2c-1:
+I2C                              yes
+SMBus Quick Command              yes
+SMBus Send Byte                  yes
+SMBus Receive Byte               yes
+SMBus Write Byte                 yes
+SMBus Read Byte                  yes
+SMBus Write Word                 yes
+SMBus Read Word                  yes
+SMBus Process Call               no
+SMBus Block Write                yes
+SMBus Block Read                 yes
+SMBus Block Process Call         no
+SMBus PEC                        no
+I2C Block Write                  yes
+I2C Block Read                   yes
+SMBus Host Notify                no
+10-bit addressing                yes
+Target mode                      no
+=== USB DEVICES ===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 013: ID 25a7:fa7c Areson Technology Corp 2.4G Wireless Receiver
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0e8d:7612 MediaTek Inc. MT7612U 802.11a/b/g/n/ac Wireless Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 003: ID 303a:1001 Espressif USB JTAG/serial debug unit
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== KERNEL I2C MODULES ===
+i2c_dev                49152  2
+i2c_brcmstb            49152  0
+i2c_designware_platform    49152  1
+i2c_designware_core    49152  1 i2c_designware_platform

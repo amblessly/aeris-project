@@ -1,0 +1,18 @@
+=== DATE ===
+2026-12-10T19:12:32+08:00
+=== UPTIME ===
+ 19:12:32 up  1:47,  2 users,  load average: 7.24, 6.21, 4.51
+=== UNAME ===
+Linux raspberrypi 6.18.65+rpt-rpi-2712 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+=== GIT ===
+b1233a3 initial commit
+0f4d7d7 chore: remove all .txt files from repo and update README
+7bf439a chore: remove legacy SETUP.txt files and shorten README
+---
+ M firmware/esp32c3-gps/esp32c3-gps.ino
+ M firmware/esp32c3-gps/main.py
+?? docs/test_evidence/
+=== HOSTNAME ===
+raspberrypi
+=== ID ===
+uid=1000(piaeris) gid=1000(piaeris) groups=1000(piaeris),4(adm),20(dialout),24(cdrom),27(sudo),29(audio),44(video),46(plugdev),60(games),100(users),102(netdev),108(lpadmin),986(gpio),988(i2c),989(spi),992(render),996(input)

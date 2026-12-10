@@ -1,0 +1,15 @@
+tc,name,category,status,trials_planned,trials_executed,reason,evidence
+TC-01,Empty-scene baseline (no target present),Controlled,BLOCKED,10,0,Requires authorized human participant to confirm scene is empty (no person/warm target in FOV) and to control environment. Agent cannot visually confirm scene.,
+TC-02,Human presence detection - near distance,Controlled,BLOCKED,10,0,Requires authorized human participant to enter sensor FOV at near distance; agent cannot physically position a person.,
+TC-03,Human presence detection - medium distance,Controlled,BLOCKED,10,0,Requires authorized human participant at medium distance.,
+TC-04,Human presence detection - far distance,Controlled,BLOCKED,10,0,Requires authorized human participant at far distance.,
+TC-05,Human position - center of FOV,Controlled,BLOCKED,10,0,Requires authorized human participant positioned at center.,
+TC-06,Human position - edge/corner of FOV,Controlled,BLOCKED,10,0,Requires authorized human participant positioned at edge/corner.,
+TC-07,Human position - entering/leaving FOV (partial),Controlled,BLOCKED,10,0,Requires authorized human participant movement.,
+TC-08,Different environmental temperature condition,Controlled,BLOCKED,10,0,Requires controlled ambient temperature change and authorized participant; not safely/controllably executable by agent alone.,
+TC-09,Non-human warm object detection (false-positive source),Controlled,BLOCKED,10,0,Requires placement of a warm non-human object by an authorized person with ground-truth labeling; agent cannot physically place objects.,
+TC-10,Repeated detection trials (same condition),Controlled,BLOCKED,10,0,Depends on controlled condition setup with human participant/object.,
+TC-11,Detection consistency over time,Controlled,PARTIAL,10,12,Live system consistency observed from real running service (12 API samples + DB history). Not a labeled ground-truth consistency test because scene ground truth was not confirmed.,live_frame_samples_12x1s.json; recent_detection_analysis.json; db_snapshot.json
+TC-12,False-positive evaluation,Controlled,BLOCKED,10,0,Requires confirmed empty-scene / non-human warm-object ground truth. No controlled ground-truth labels collected.,
+TC-13,False-negative evaluation,Controlled,BLOCKED,10,0,Requires confirmed human-present ground truth. No controlled human-present trials executed.,
+TC-14,Safe field testing,Field,NOT_EXECUTED,0,0,Not performed. Field testing requires safe/authorized field conditions and human coordination; not possible/safe to execute autonomously.,
