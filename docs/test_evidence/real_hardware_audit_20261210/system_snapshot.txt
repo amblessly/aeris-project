@@ -1,0 +1,57 @@
+===DATE===
+2026-12-10T20:18:00+08:00
+===UNAME===
+Linux raspberrypi 6.18.65+rpt-rpi-2712 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+===OS===
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+===UPTIME===
+ 20:18:00 up 3 min,  2 users,  load average: 3.15, 1.18, 0.44
+===LCPU===
+Architecture:                            aarch64
+CPU op-mode(s):                          32-bit, 64-bit
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               ARM
+Model name:                              Cortex-A76
+Model:                                   1
+Thread(s) per core:                      1
+Core(s) per cluster:                     4
+Socket(s):                               -
+Cluster(s):                              1
+Stepping:                                r4p1
+Frequency boost:                         disabled
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             2400.0000
+CPU min MHz:                             1500.0000
+BogoMIPS:                                108.00
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+L1d cache:                               256 KiB (4 instances)
+L1i cache:                               256 KiB (4 instances)
+L2 cache:                                2 MiB (4 instances)
+L3 cache:                                2 MiB (1 instance)
+NUMA node(s):                            4
+NUMA node0 CPU(s):                       0-3
+===MEM===
+               total        used        free      shared  buff/cache   available
+Mem:           4.0Gi       1.7Gi       681Mi       240Mi       1.9Gi       2.3Gi
+Swap:          2.0Gi          0B       2.0Gi
+===DISK===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p2   58G   24G   33G  42% /
+===TEMP===
+temp=85.1'C
+===THROTTLED===
+throttled=0xe0006
+===GIT===
+f033d0839a09323d426ca155078f3911bf4669c6
+main

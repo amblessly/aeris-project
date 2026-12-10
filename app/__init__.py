@@ -1,1 +1,1 @@
-"""AERIS application package (Raspberry Pi 4B)."""
+"""AERIS application package (Raspberry Pi 5)."""

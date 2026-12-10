@@ -1,0 +1,117 @@
+===I2C BUS 1 DETECT===
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- 69 -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+===LSUSB===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0e8d:7612 MediaTek Inc. MT7612U 802.11a/b/g/n/ac Wireless Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+===LSUSB -t===
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/2p, 480M
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+    |__ Port 001: Dev 002, If 0, Class=Vendor Specific Class, Driver=mt76x2u, 5000M
+/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/2p, 480M
+/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+===USB SYSFS ALFA===
+DEV=/sys/bus/usb/devices/2-1
+ idVendor=0e8d
+ idProduct=7612
+ product=Wireless 
+ manufacturer=MediaTek Inc.
+ serial=000000000
+ bConfigurationValue=1
+===IP LINK===
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0             DOWN           98:fe:54:63:60:1e <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+wlan0            UP             98:fe:54:63:60:1f <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlan1            UP             00:c0:ca:bf:80:26 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+===IP ADDR===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             DOWN           
+wlan0            UP             192.168.1.19/24 fe80::e230:c524:9d0:fa79/64 
+wlan1            UP             192.168.4.1/24 fe80::2c0:caff:febf:8026/64 
+===IW DEV===
+phy#1
+	Interface wlan1
+		ifindex 4
+		wdev 0x100000001
+		addr 00:c0:ca:bf:80:26
+		ssid AERIS-GroundStation
+		type AP
+		channel 36 (5180 MHz), width: 20 MHz, center1: 5180 MHz
+		txpower 20.00 dBm
+		multicast TXQ:
+			qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+			0	0	0	0	0	0	0	0		0
+phy#0
+	Unnamed/non-netdev interface
+		wdev 0x2
+		addr 9a:fe:54:63:60:1f
+		type P2P-device
+		txpower 31.00 dBm
+	Interface wlan0
+		ifindex 3
+		wdev 0x1
+		addr 98:fe:54:63:60:1f
+		ssid ZTE_5G_TeamBarcelona
+		type managed
+		channel 48 (5240 MHz), width: 80 MHz, center1: 5210 MHz
+		txpower 31.00 dBm
+===WLAN1 INFO===
+Interface wlan1
+	ifindex 4
+	wdev 0x100000001
+	addr 00:c0:ca:bf:80:26
+	ssid AERIS-GroundStation
+	type AP
+	wiphy 1
+	channel 36 (5180 MHz), width: 20 MHz, center1: 5180 MHz
+	txpower 20.00 dBm
+	multicast TXQ:
+		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+		0	0	0	0	0	0	0	0		0
+===WLAN0 LINK===
+Connected to e0:19:54:fe:74:90 (on wlan0)
+	SSID: ZTE_5G_TeamBarcelona
+	freq: 5240.0
+	RX: 2436336 bytes (8844 packets)
+	TX: 10574423 bytes (12002 packets)
+	signal: -41 dBm
+	rx bitrate: 29.2 MBit/s
+	tx bitrate: 97.5 MBit/s
+	bss flags: 
+	dtim period: 1
+	beacon int: 100
+===NMCLI DEV===
+wlan1:wifi:connected:aeris-ap-alfa
+wlan0:wifi:connected:ZTE_5G_TeamBarcelona
+lo:loopback:connected (externally):lo
+p2p-dev-wlan0:wifi-p2p:disconnected:
+p2p-dev-wlan1:wifi-p2p:disconnected:
+eth0:ethernet:unavailable:
+===NMCLI CONN SHOW (names only)===
+aeris-ap-alfa:802-11-wireless:wlan1
+ZTE_5G_TeamBarcelona:802-11-wireless:wlan0
+lo:loopback:lo
+===ETHTOOL wlan1 driver===
+driver: mt76x2u
+version: 6.18.65+rpt-rpi-2712
+firmware-version: 0.0.00-b1
+expansion-rom-version: 
+bus-info: 2-1:1.0
+supports-statistics: yes
+supports-test: no
+supports-eeprom-access: no
+supports-register-dump: no
+supports-priv-flags: no
+===SERIAL BY ID===
+ls: cannot access '/dev/serial/by-id/': No such file or directory
+===UDEV ESP32===

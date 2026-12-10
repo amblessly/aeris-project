@@ -1,0 +1,33 @@
+systemctl status aeris:
+● aeris.service - AERIS Local Server (Raspberry Pi Ground Station)
+     Loaded: loaded (/etc/systemd/system/aeris.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 20:13:04 PST; 1h 7min ago
+ Invocation: 5ab01340998940d188d9633db47dae66
+       Docs: file:/home/piaeris/Documents/aeris-project/docs/AERIS_AUTOSTART_SERVICE.md
+   Main PID: 1010 (python3)
+      Tasks: 11 (limit: 4805)
+        CPU: 13min 1.982s
+     CGroup: /system.slice/aeris.service
+             └─1010 /usr/bin/python3 -m uvicorn app.dashboard.routes:app --host 0.0.0.0 --port 5000
+
+Dec 10 21:19:46 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:48 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:50 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:52 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:54 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:56 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:19:58 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:20:00 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:20:02 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+Dec 10 21:20:04 raspberrypi aeris[1010]: INFO:     127.0.0.1:37842 - "GET /api/location/local HTTP/1.1" 200 OK
+
+ss -ltnp:
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                 
+LISTEN 0      512        127.0.0.1:49374      0.0.0.0:*    users:(("opencode-cli",pid=7753,fd=21))
+LISTEN 0      2048         0.0.0.0:5000       0.0.0.0:*    users:(("python3",pid=1010,fd=13))     
+LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*                                           
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*                                           
+LISTEN 0      32       192.168.4.1:53         0.0.0.0:*                                           
+LISTEN 0      4096            [::]:111           [::]:*                                           
+LISTEN 0      128             [::]:22            [::]:*                                           
+LISTEN 0      16                 *:5900             *:*

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Configure Raspberry Pi 4B Wi-Fi hotspot for AERIS ground station using NetworkManager (nmcli).
+# Configure Raspberry Pi 5 Wi-Fi hotspot for AERIS ground station using NetworkManager (nmcli).
 # RUN THIS ON THE RASPBERRY PI ONLY. Do not apply to the development laptop.
 #
 # Target (deployment):

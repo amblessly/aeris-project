@@ -198,6 +198,79 @@ class DataManager:
                 self._last_good_host[k] = v
         return merged
 
+    def _build_health(self, state: dict[str, Any], now_ts: float | None = None) -> dict[str, Any]:
+        """Build a simple health summary from a system state snapshot.
+
+        Pure/status-derivation helper (no side effects) used by API/tests.
+        Status vocabulary: healthy, disconnected, unavailable, stale, degraded.
+        """
+        now = time.time() if now_ts is None else float(now_ts)
+        sensor = state.get("sensor") or {}
+        thermal = state.get("thermal") or {}
+        detection = state.get("detection") or {}
+        lora = state.get("lora") or {}
+        lora_tx = (lora.get("transmitter") or {})
+        wifi = state.get("wifi") or {}
+        gps = state.get("gps") or {}
+
+        sensor_ok = bool(sensor.get("connected"))
+        sensor_status = "healthy" if sensor_ok else "disconnected"
+
+        thermal_status = "healthy" if bool(thermal.get("available")) and sensor_ok else "disconnected"
+        detection_status = "healthy" if bool(detection.get("available")) and sensor_ok else "disconnected"
+
+        lora_enabled = bool(lora_tx.get("enabled"))
+        lora_init = bool(lora_tx.get("initialized"))
+        if not lora_enabled:
+            lora_status = "unavailable"
+        elif lora_init:
+            lora_status = "healthy" if lora_tx.get("last_tx_ok", True) else "degraded"
+        else:
+            lora_status = "disconnected"
+
+        wifi_stale = bool(wifi.get("stale"))
+        wifi_active = bool(wifi.get("active")) or str(wifi.get("state", "")).lower() in ("active", "connected")
+        if wifi_stale:
+            network_status = "stale"
+        elif wifi_active and wifi.get("verified", True):
+            network_status = "healthy"
+        elif str(wifi.get("operation_mode", "")).lower() == "development":
+            network_status = "disconnected" if not wifi_active else "healthy"
+        else:
+            network_status = "disconnected"
+
+        gps_enabled = bool(gps.get("enabled"))
+        gps_fix = gps.get("fix")
+        gps_fresh = bool(gps.get("fresh"))
+        if not gps_enabled:
+            gps_status = "unavailable"
+        elif gps_fresh and gps_fix:
+            gps_status = "healthy"
+        elif gps.get("available"):
+            gps_status = "degraded"
+        else:
+            gps_status = "unavailable"
+
+        return {
+            "timestamp": now,
+            "overall": "healthy" if all(v["status"] in ("healthy", "unavailable") for v in {
+                "sensor": {"status": sensor_status},
+                "thermal": {"status": thermal_status},
+                "detection": {"status": detection_status},
+                "lora": {"status": lora_status},
+                "network": {"status": network_status},
+                "gps": {"status": gps_status},
+            }.values()) else "degraded",
+            "subsystems": {
+                "sensor": {"status": sensor_status, "error": sensor.get("error")},
+                "thermal": {"status": thermal_status},
+                "detection": {"status": detection_status},
+                "lora": {"status": lora_status, "enabled": lora_enabled, "initialized": lora_init, "last_error": lora_tx.get("last_error")},
+                "network": {"status": network_status, "stale": wifi_stale, "state": wifi.get("state")},
+                "gps": {"status": gps_status, "enabled": gps_enabled, "fresh": gps_fresh, "reason": gps.get("reason")},
+            },
+        }
+
     def _initial_state(self) -> dict[str, Any]:
         return {
             "type": "system_state",

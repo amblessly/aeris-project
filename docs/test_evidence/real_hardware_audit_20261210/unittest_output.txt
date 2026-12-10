@@ -1,0 +1,239 @@
+EEFE...EF.F.F../usr/lib/python3.13/threading.py:291: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fff01b10130>
+  if hasattr(lock, '_release_save'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............EEEEEFFEF.FFFE....FE.........
+======================================================================
+ERROR: test_ack_missing_returns_none (test_database.TestDatabase.test_ack_missing_returns_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_database.py", line 55, in test_ack_missing_returns_none
+    self.assertIsNone(self.db.acknowledge_detection(99999))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'acknowledge_detection'
+
+======================================================================
+ERROR: test_ack_persistence (test_database.TestDatabase.test_ack_persistence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_database.py", line 47, in test_ack_persistence
+    ack = self.db.acknowledge_detection(eid)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'acknowledge_detection'
+
+======================================================================
+ERROR: test_migration_compat_adds_ack_columns (test_database.TestDatabase.test_migration_compat_adds_ack_columns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_database.py", line 71, in test_migration_compat_adds_ack_columns
+    self.assertFalse(rows[0]["acknowledged"])
+                     ~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'acknowledged'
+
+======================================================================
+ERROR: test_ack_idempotent (test_detection_mapping.TestDetectionMapping.test_ack_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_detection_mapping.py", line 38, in test_ack_idempotent
+    a1 = self.db.acknowledge_detection(eid)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Database' object has no attribute 'acknowledge_detection'
+
+======================================================================
+ERROR: test_gps_unavailable_reports_unavailable (test_health_model.TestHealthModel.test_gps_unavailable_reports_unavailable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_health_model.py", line 128, in test_gps_unavailable_reports_unavailable
+    health = self.dm._build_health(state, 1000.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataManager' object has no attribute '_build_health'
+
+======================================================================
+ERROR: test_healthy_sensor_reports_healthy (test_health_model.TestHealthModel.test_healthy_sensor_reports_healthy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_health_model.py", line 98, in test_healthy_sensor_reports_healthy
+    health = self.dm._build_health(state, 1000.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataManager' object has no attribute '_build_health'
+
+======================================================================
+ERROR: test_lora_enabled_but_not_initialized_reports_disconnected (test_health_model.TestHealthModel.test_lora_enabled_but_not_initialized_reports_disconnected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_health_model.py", line 140, in test_lora_enabled_but_not_initialized_reports_disconnected
+    health = self.dm._build_health(state, 1000.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataManager' object has no attribute '_build_health'
+
+======================================================================
+ERROR: test_sensor_disconnected_reports_disconnected (test_health_model.TestHealthModel.test_sensor_disconnected_reports_disconnected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_health_model.py", line 84, in test_sensor_disconnected_reports_disconnected
+    health = self.dm._build_health(state, 1000.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataManager' object has no attribute '_build_health'
+
+======================================================================
+ERROR: test_wifi_stale_reports_stale (test_health_model.TestHealthModel.test_wifi_stale_reports_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_health_model.py", line 115, in test_wifi_stale_reports_stale
+    health = self.dm._build_health(state, 1000.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataManager' object has no attribute '_build_health'
+
+======================================================================
+ERROR: test_init_failure_reports_error (test_thermal_pipeline.TestAMG8833Sensor.test_init_failure_reports_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 196, in test_init_failure_reports_error
+    with mock.patch.object(s, '_connect_adafruit', side_effect=RuntimeError('More than 4 broken pixels')):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1497, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1467, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <app.sensors.amg8833.AMG8833Sensor object at 0x7fff01ab1f30> does not have the attribute '_connect_adafruit'
+
+======================================================================
+ERROR: test_stale_frame_not_marked_live (test_thermal_pipeline.TestDataManagerThermal.test_stale_frame_not_marked_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 266, in test_stale_frame_not_marked_live
+    mock.patch('app.services.data_manager.gps_status', return_value={'enabled': False, 'available': False, 'fresh': False, 'fix': None, 'reason': 'disabled'}), \
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1497, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1467, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'app.services.data_manager' from '/home/piaeris/Documents/aeris-project/app/services/data_manager.py'> does not have the attribute 'gps_status'
+
+======================================================================
+ERROR: test_nan_inf_replaced_in_heatmap (test_thermal_pipeline.TestThermalProcessing.test_nan_inf_replaced_in_heatmap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 46, in test_nan_inf_replaced_in_heatmap
+    self.assertTrue(all(math.isfinite(v) for v in flat))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 46, in <genexpr>
+    self.assertTrue(all(math.isfinite(v) for v in flat))
+                        ~~~~~~~~~~~~~^^^
+TypeError: must be real number, not NoneType
+
+======================================================================
+FAIL: test_detection_event_creation_and_history (test_database.TestDatabase.test_detection_event_creation_and_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_database.py", line 35, in test_detection_event_creation_and_history
+    self.assertIsInstance(eid, int)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: None is not an instance of <class 'int'>
+
+======================================================================
+FAIL: test_recent_detections_include_ack_fields (test_detection_mapping.TestDetectionMapping.test_recent_detections_include_ack_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_detection_mapping.py", line 29, in test_recent_detections_include_ack_fields
+    self.assertIn('acknowledged', r)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'acknowledged' not found in {'id': 1, 'ts': 1796905130.1272612, 'person_detected': True, 'detection_type': 'thermal_presence', 'confidence': 0.75, 'hot_pixels': 8, 'min_c': 21.0, 'max_c': 31.0, 'avg_c': 26.0, 'details': {'person_detected': True, 'detection_type': 'thermal_presence', 'confidence': 0.75, 'hot_pixels': 8, 'min_c': 21.0, 'max_c': 31.0, 'avg_c': 26.0}}
+
+======================================================================
+FAIL: test_new_session_after_gap_logs (test_detection_session_logic.TestDetectionSession.test_new_session_after_gap_logs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_detection_session_logic.py", line 58, in test_new_session_after_gap_logs
+    self.assertIsNotNone(e2)
+    ~~~~~~~~~~~~~~~~~~~~^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_rising_edge_logs_once (test_detection_session_logic.TestDetectionSession.test_rising_edge_logs_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_detection_session_logic.py", line 46, in test_rising_edge_logs_once
+    self.assertIsNotNone(e1)
+    ~~~~~~~~~~~~~~~~~~~~^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_connection_state_transitions (test_thermal_pipeline.TestAMG8833Sensor.test_connection_state_transitions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 176, in test_connection_state_transitions
+    self.assertIn(s.sensor_state, ('connecting', 'unavailable'))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'initializing' not found in ('connecting', 'unavailable')
+
+======================================================================
+FAIL: test_i2c_read_exception_sets_recovering_then_disconnect (test_thermal_pipeline.TestAMG8833Sensor.test_i2c_read_exception_sets_recovering_then_disconnect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 129, in test_i2c_read_exception_sets_recovering_then_disconnect
+    self.assertEqual(s.sensor_state, 'recovering')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'disconnected' != 'recovering'
+- disconnected
++ recovering
+
+
+======================================================================
+FAIL: test_invalid_frame_dimensions_rejected (test_thermal_pipeline.TestAMG8833Sensor.test_invalid_frame_dimensions_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 82, in test_invalid_frame_dimensions_rejected
+    self.assertGreaterEqual(s._consecutive_read_failures, 1)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 not greater than or equal to 1
+
+======================================================================
+FAIL: test_partial_nan_frame_cleaned (test_thermal_pipeline.TestAMG8833Sensor.test_partial_nan_frame_cleaned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 109, in test_partial_nan_frame_cleaned
+    self.assertIsNotNone(frame)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_stats_match_frame_data (test_thermal_pipeline.TestAMG8833Sensor.test_stats_match_frame_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 169, in test_stats_match_frame_data
+    self.assertIsNotNone(frame)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_temporary_failure_recovers (test_thermal_pipeline.TestAMG8833Sensor.test_temporary_failure_recovers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 156, in test_temporary_failure_recovers
+    self.assertIsNotNone(f1)
+    ~~~~~~~~~~~~~~~~~~~~^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_analyze_frame_valid (test_thermal_pipeline.TestThermalProcessing.test_analyze_frame_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/piaeris/Documents/aeris-project/tests/test_thermal_pipeline.py", line 56, in test_analyze_frame_valid
+    self.assertEqual(result.detection_type, 'thermal_presence')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'thermal_object' != 'thermal_presence'
+- thermal_object
++ thermal_presence
+
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.189s
+
+FAILED (failures=11, errors=12)
+EXIT=1

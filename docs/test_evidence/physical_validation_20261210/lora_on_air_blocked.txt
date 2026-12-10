@@ -1,0 +1,1 @@
+No second LoRa receiver endpoint available. On-air RX, RSSI, SNR, range, and latency cannot be measured.

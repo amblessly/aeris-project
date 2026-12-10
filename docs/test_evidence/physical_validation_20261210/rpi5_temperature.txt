@@ -1,0 +1,2 @@
+temp: temp=85.1'C
+throttled: throttled=0xe0006

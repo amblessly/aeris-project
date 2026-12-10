@@ -1,0 +1,39 @@
+===DATE===
+2026-12-10T21:10:31+08:00
+===TEMP===
+temp=85.6'C
+===THROTTLED===
+throttled=0xe0006
+===UNAME===
+Linux raspberrypi 6.18.65+rpt-rpi-2712 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+===MEM===
+               total        used        free      shared  buff/cache   available
+Mem:           4.0Gi       2.7Gi       340Mi       369Mi       1.4Gi       1.3Gi
+Swap:          2.0Gi       2.5Mi       2.0Gi
+===DISK===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p2   58G   24G   33G  42% /
+===I2C===
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- 69 -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+===LSUSB===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0e8d:7612 MediaTek Inc. MT7612U 802.11a/b/g/n/ac Wireless Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 25a7:fa7c Areson Technology Corp 2.4G Wireless Receiver
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+===IP BR===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             DOWN           
+wlan0            UP             192.168.1.19/24 fe80::e230:c524:9d0:fa79/64 
+wlan1            UP             192.168.4.1/24 fe80::2c0:caff:febf:8026/64 
+===AERIS SERVICE===
+active

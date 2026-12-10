@@ -1,0 +1,9 @@
+{
+  "available": false,
+  "initialized": false,
+  "reason": "No compatible LoRa receiver configured/verified in this environment",
+  "last_rx_ts": null,
+  "packets_received": 0,
+  "last_rssi_dbm": null,
+  "last_snr_db": null
+}

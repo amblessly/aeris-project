@@ -1,0 +1,19 @@
+===TIME===
+2026-12-10T20:39:21+08:00
+===TEMP===
+temp=86.2'C
+===THROTTLED===
+throttled=0xe0006
+===UPTIME===
+ 20:39:21 up 24 min,  2 users,  load average: 3.90, 2.50, 1.97
+===TOP CPU===
+    PID %CPU %MEM COMMAND
+   1132 31.6  3.4 labwc
+   7374 19.6  4.4 ai.opencode
+   7397 16.1  7.5 ai.opencode
+   2241 10.1  5.8 chromium
+  35705  9.8 11.2 chromium
+   2133  7.7  4.4 chromium
+   1010  4.9  1.5 python3
+   7753  4.2  8.4 opencode-cli
+   1318  3.6  9.2 chromium

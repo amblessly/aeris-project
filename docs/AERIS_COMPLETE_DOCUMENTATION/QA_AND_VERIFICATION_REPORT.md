@@ -68,3 +68,49 @@ Generated: 2026-03-11
 - Website font detected: **Bricolage Grotesque** (Google Fonts import in `website/index.html`; Tailwind `fontFamily.sans` and CSS `body` use Bricolage Grotesque).
 - DOCX documents are styled to use **Bricolage Grotesque** as the primary font name for consistency with the website's visual identity.
 - If Bricolage Grotesque is not installed on the machine opening the DOCX files, Word/LibreOffice may substitute an available font. For exact visual fidelity, install Bricolage Grotesque locally.
+
+
+## 2026-12-10 Real Hardware Audit Addendum (evidence-backed)
+
+**Audit ID:** `real_hardware_audit_20261210`  
+**Repo/commit:** `/home/piaeris/Documents/aeris-project` @ `f033d08` (main)  
+**Evidence folder:** `docs/test_evidence/real_hardware_audit_20261210/`
+
+### What was physically detected/tested (real)
+- **Raspberry Pi 5** confirmed (Debian 13 trixie, kernel 6.18.65+rpt-rpi-2712, Cortex-A76 aarch64, 4GB RAM). AERIS service active on port 5000.
+- **AMG8833** confirmed on I2C bus 1 address 0x69; live 8x8 frames read via running service (`connected=true`, 64 valid pixels, real min/max/avg temps, DB logging present).
+- **LoRa SX127x**: service reported initialized (chip version 0x12, 433.0 MHz, SF7/BW125/CR4/5) and 382 TX packets sent OK / 0 failed. No second receiver/RSSI/SNR/range proof.
+- **Wi-Fi adapter**: USB `0e8d:7612 MediaTek Inc. MT7612U` (mt76x2u) on wlan1, AP active (`AERIS-GroundStation`, 5GHz ch36). **Naming discrepancy:** USB descriptor does not show "ALFA AWUS036ACM" brand string.
+- **ESP32-C3 USB serial** present (`/dev/ttyACM0`); GPS NMEA stream received (5045 sentences, 0 checksum failures) but **no GNSS fix** (indoor / waiting for fix).
+- **Dashboard/API** returned real live data.
+
+### Automated tests
+- `python3 -m unittest discover -s tests -p 'test_*.py'`: **56 tests, 11 failures, 12 errors, exit 1** (FAILED; code/test drift). See `unittest_output.txt`.
+
+### AI/human-detection accuracy
+- Method is **heuristic thermal-region detection** (not trained ML, not biometric ID).
+- **No defensible accuracy/precision/recall/F1/confusion matrix reported** because no labeled ground-truth dataset was collected. This is intentionally left BLOCKED (no fabricated metrics).
+
+### Blocked / not tested
+- GPS outdoor fix/TTFF/accuracy (no fix indoors).
+- LoRa on-air RX/RSSI/SNR/range/latency (no second endpoint).
+- Wi-Fi client throughput and controlled failover drill.
+- AMG8833 physical disconnect/recovery.
+- Full offline-only validation (wlan0 had internet uplink during audit).
+
+### Key discrepancies/risks
+- Wi-Fi adapter branding mismatch (MT7612U generic descriptor vs AWUS036ACM name in docs).
+- `app/main.py` comment still says "Raspberry Pi 4B".
+- Stale `app/sensors/__pycache__/mlx90640.*.pyc` artifact exists.
+- High Pi temperature (~85C) observed.
+- External internet uplink active on wlan0 during audit.
+
+
+## 2026-12-10 Remediation Addendum (post-audit)
+
+- New evidence folder: `docs/test_evidence/remediation_20261210_2025/` (previous folder preserved).
+- Corrected test-matrix count: `test_matrix.csv` has **25 rows** (not 20). Corrected rollup: VERIFIED-class 16, PARTIALLY VERIFIED 1, BLOCKED 4, NOT TESTED-class 3, FAILED 1.
+- Unit tests re-run after fixes: **56 ran, 0 failures, 0 errors, exit 0** (`remediation_20261210_2025/unittest_postfix_full.txt`).
+- Fixes applied (safe/minimal): DB ack/id/migration API (`app/storage/database.py`), `DataManager._build_health()` (`app/services/data_manager.py`), stale thermal test contract aligned to actual AMG8833 implementation (`tests/test_thermal_pipeline.py`), Pi 4B comment drift fixed in active code/config/scripts, stale `mlx90640` pycache removed.
+- Hardware recheck: temp **86.2°C**, throttled **0xe0006** (thermal/power concern remains). GPS still no fix (NMEA active). Wi-Fi adapter still enumerates as MediaTek MT7612U 0e8d:7612 (mt76x2u) — retail brand/model unconfirmed.
+- AI accuracy: labeled ground-truth samples remain **0**. No defensible accuracy score. Empty trial template added (`remediation_20261210_2025/ai_detection_trial_template.csv`).

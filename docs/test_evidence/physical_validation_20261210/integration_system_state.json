@@ -1,0 +1,1626 @@
+{
+  "type": "system_state",
+  "timestamp": 1796908811.6327622,
+  "device": {
+    "id": "aeris-rpi5-01",
+    "name": "AERIS Raspberry Pi 5"
+  },
+  "network": {
+    "timestamp": 1796908810.6340017,
+    "hotspot_ssid": "AERIS-GroundStation",
+    "hotspot_ip": "192.168.4.1",
+    "subnet_cidr": "192.168.4.0/24",
+    "dashboard_url": "http://192.168.4.1:5000",
+    "internet_required": false,
+    "primary_interface": "wlan1",
+    "backup_interface": "wlan0",
+    "active_ap_interface": "wlan1",
+    "alfa": {
+      "detected": true,
+      "interface": "wlan1",
+      "mac": "00:c0:ca:bf:80:26",
+      "usb_id": "0e8d:7612",
+      "chipset": "MediaTek MT7612U",
+      "driver": "mt76x2u",
+      "usb_product": "Wireless",
+      "is_usb": true
+    },
+    "backup": {
+      "available": true,
+      "interface": "wlan0",
+      "mac": "98:fe:54:63:60:1f",
+      "chipset": "Broadcom/Cypress brcmfmac (Raspberry Pi built-in)",
+      "driver": "brcmfmac",
+      "mode": "managed",
+      "state": "up",
+      "ip4": "192.168.1.19/24",
+      "connected_ssid": "ZTE_5G_TeamBarcelona"
+    },
+    "ap": {
+      "active": true,
+      "ssid": "AERIS-GroundStation",
+      "interface": "wlan1",
+      "band": "5ghz",
+      "channel": 36,
+      "freq_mhz": 5180,
+      "width_mhz": 20,
+      "gateway_ip": "192.168.4.1",
+      "subnet_cidr": "192.168.4.0/24",
+      "dhcp_enabled": true,
+      "clients_connected": 0,
+      "clients_count_available": true
+    },
+    "gateway": "192.168.1.1",
+    "network_health": "ok",
+    "failover": {
+      "active_interface": "wlan1",
+      "failover_state": "primary_active",
+      "failover_reason": "primary_healthy",
+      "primary_unhealthy_checks": 0,
+      "primary_healthy_checks": 1777,
+      "backup_unhealthy_checks": 1780,
+      "backup_healthy_checks": 0,
+      "last_switch_ts": null,
+      "last_recovery_ts": null,
+      "backoff_until_ts": 0.0,
+      "backoff_s": 0.0,
+      "system_changes_applied": false
+    },
+    "last_successful_recovery": null
+  },
+  "wifi": {
+    "name": "AERIS Local Wi-Fi",
+    "active": false,
+    "state": "connecting",
+    "target_ssid": "AERIS-GroundStation",
+    "target_ip": "192.168.4.1",
+    "ssid": null,
+    "ip": null,
+    "interface": "wlan1",
+    "mode": "ap",
+    "details": "Hotspot mode: waiting for a laptop/client to connect to AERIS-GroundStation",
+    "connected_clients": 0,
+    "clients_count_available": true,
+    "signal_percent": null,
+    "signal_dbm": null,
+    "last_checked_ts": 1796908811.6887357,
+    "stale": false,
+    "wifi_interface_state": "up",
+    "ap_state": "active",
+    "laptop_connection_state": "not_connected",
+    "operation_mode": "hotspot",
+    "hosting_ap": true,
+    "verified": true
+  },
+  "sensor": {
+    "connected": true,
+    "sensor": "AMG8833",
+    "bus": 1,
+    "address": 105,
+    "refresh_hz": 5.0,
+    "last_read_ts": 1796908811.6698868,
+    "frames_read": 9555,
+    "error": null,
+    "driver": "Adafruit_AMG88xx",
+    "last_frame_width": 8,
+    "last_frame_height": 8,
+    "last_valid_pixels": 64,
+    "last_invalid_pixels": 0,
+    "address_hex": "0x69",
+    "expected_pixels": 64,
+    "resolution": "8x8",
+    "frame_age_s": 0.0,
+    "state": "connected"
+  },
+  "thermal": {
+    "available": true,
+    "stale": false,
+    "sensor": "AMG8833",
+    "address": "0x69",
+    "resolution": "8x8",
+    "connected": true,
+    "unit": "C",
+    "timestamp": 1796908811.6698868,
+    "timestamp_iso": "2026-12-10T21:20:11+0800",
+    "frame": {
+      "width": 8,
+      "height": 8,
+      "min_c": 16.25,
+      "max_c": 24.5,
+      "avg_c": 19.75,
+      "timestamp": 1796908811.6698868,
+      "age_s": 0.0,
+      "valid_pixels": 64,
+      "invalid_pixels": 0,
+      "pixel_count": 64
+    },
+    "heatmap": [
+      [
+        21.0,
+        20.25,
+        21.25,
+        21.5,
+        21.75,
+        21.75,
+        21.0,
+        18.25
+      ],
+      [
+        21.0,
+        19.75,
+        20.25,
+        21.0,
+        21.75,
+        21.5,
+        20.75,
+        19.25
+      ],
+      [
+        19.25,
+        19.75,
+        20.0,
+        21.5,
+        24.0,
+        23.5,
+        19.75,
+        19.25
+      ],
+      [
+        19.0,
+        19.25,
+        19.25,
+        21.5,
+        24.5,
+        24.5,
+        20.25,
+        20.0
+      ],
+      [
+        19.25,
+        19.0,
+        19.0,
+        19.0,
+        21.75,
+        24.0,
+        21.0,
+        20.25
+      ],
+      [
+        18.25,
+        18.5,
+        17.5,
+        18.25,
+        19.0,
+        19.5,
+        20.75,
+        18.5
+      ],
+      [
+        17.5,
+        17.0,
+        17.25,
+        17.75,
+        17.75,
+        19.75,
+        20.5,
+        17.75
+      ],
+      [
+        16.75,
+        16.75,
+        16.25,
+        17.0,
+        17.5,
+        18.75,
+        19.0,
+        16.25
+      ]
+    ],
+    "pixels": [
+      [
+        21.0,
+        20.25,
+        21.25,
+        21.5,
+        21.75,
+        21.75,
+        21.0,
+        18.25
+      ],
+      [
+        21.0,
+        19.75,
+        20.25,
+        21.0,
+        21.75,
+        21.5,
+        20.75,
+        19.25
+      ],
+      [
+        19.25,
+        19.75,
+        20.0,
+        21.5,
+        24.0,
+        23.5,
+        19.75,
+        19.25
+      ],
+      [
+        19.0,
+        19.25,
+        19.25,
+        21.5,
+        24.5,
+        24.5,
+        20.25,
+        20.0
+      ],
+      [
+        19.25,
+        19.0,
+        19.0,
+        19.0,
+        21.75,
+        24.0,
+        21.0,
+        20.25
+      ],
+      [
+        18.25,
+        18.5,
+        17.5,
+        18.25,
+        19.0,
+        19.5,
+        20.75,
+        18.5
+      ],
+      [
+        17.5,
+        17.0,
+        17.25,
+        17.75,
+        17.75,
+        19.75,
+        20.5,
+        17.75
+      ],
+      [
+        16.75,
+        16.75,
+        16.25,
+        17.0,
+        17.5,
+        18.75,
+        19.0,
+        16.25
+      ]
+    ],
+    "min_c": 16.25,
+    "max_c": 24.5,
+    "avg_c": 19.75,
+    "valid_pixels": 64,
+    "invalid_pixels": 0,
+    "frame_age_s": 0.0
+  },
+  "detection": {
+    "person_detected": true,
+    "detection_type": "thermal_object",
+    "confidence": 0.728,
+    "hot_pixels": 5,
+    "threshold_c": 22.25,
+    "min_c": 16.25,
+    "max_c": 24.5,
+    "avg_c": 19.75,
+    "warmest_centroid": {
+      "x": 4.6,
+      "y": 2.8,
+      "x_norm": 0.6571,
+      "y_norm": 0.4
+    },
+    "regions": [
+      {
+        "id": 1,
+        "pixels": 5,
+        "bbox": {
+          "x_min": 4,
+          "y_min": 2,
+          "x_max": 5,
+          "y_max": 4
+        },
+        "centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "max_c": 24.5,
+        "mean_c": 24.1,
+        "delta_c": 2.93,
+        "confidence": 0.728,
+        "size_class": "medium",
+        "label": "warm_region"
+      }
+    ],
+    "region_count": 1,
+    "background_ready": true,
+    "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+    "available": true
+  },
+  "gps": {
+    "enabled": true,
+    "provider": "nmea-serial",
+    "port": null,
+    "baud": 9600,
+    "device": null,
+    "connected": false,
+    "available": false,
+    "provider_detail": null,
+    "sentences_seen": 0,
+    "checksum_failures": 0,
+    "last_sentence_age_s": null,
+    "fix": null,
+    "fresh": false,
+    "age_s": null,
+    "reason": "no_candidate_port",
+    "state": "GPS DISCONNECTED",
+    "checked_at": 1796908811.7676873,
+    "transport": "serial",
+    "esp32": {
+      "connected": false,
+      "transport": "wifi-http",
+      "last_report_age_s": null,
+      "last_report_at": null,
+      "device_id": null,
+      "uptime_ms": null
+    },
+    "gps_module": {
+      "connected": false,
+      "status": "unknown",
+      "nmea_sentences": null,
+      "checksum_failures": null,
+      "last_nmea_age_ms": null
+    },
+    "gps_fix": {
+      "state": "GPS DISCONNECTED",
+      "has_fix": false,
+      "fresh": false,
+      "age_s": null,
+      "reason": "no_candidate_port"
+    },
+    "sources": {
+      "wireless_esp32": {
+        "transport": "wifi-http",
+        "esp32_connected": false,
+        "last_report_age_s": null,
+        "last_report_at": null,
+        "device_id": null,
+        "uptime_ms": null,
+        "gps_module": {
+          "connected": false,
+          "status": "unknown",
+          "nmea_sentences": null,
+          "checksum_failures": null,
+          "last_nmea_age_ms": null
+        },
+        "has_fix": false,
+        "fresh": false,
+        "fix": null,
+        "age_s": null,
+        "state": "GPS DISCONNECTED",
+        "reason": "esp32_not_connected"
+      },
+      "serial_usb": {
+        "enabled": true,
+        "provider": "nmea-serial",
+        "port": null,
+        "baud": 9600,
+        "device": null,
+        "connected": false,
+        "available": false,
+        "provider_detail": null,
+        "sentences_seen": 0,
+        "checksum_failures": 0,
+        "last_sentence_age_s": null,
+        "fix": null,
+        "fresh": false,
+        "age_s": null,
+        "reason": "no_candidate_port",
+        "state": "GPS DISCONNECTED",
+        "checked_at": 1796908811.7676623
+      }
+    }
+  },
+  "lora": {
+    "transmitter": {
+      "enabled": true,
+      "initialized": true,
+      "chipset_version": 18,
+      "frequency_mhz": 433.0,
+      "last_tx_ts": 1796908809.8719463,
+      "last_tx_ok": true,
+      "last_error": null,
+      "packets_sent_ok": 1784,
+      "packets_sent_failed": 0,
+      "last_rssi_dbm": null,
+      "last_snr_db": null,
+      "mode": "transmitter",
+      "spreading_factor": 7,
+      "bandwidth_hz": 125000,
+      "coding_rate": 5,
+      "tx_power_dbm": 17,
+      "chipset_version_hex": "0x12",
+      "coding_rate_str": "4/5",
+      "bandwidth_khz": 125.0
+    },
+    "receiver": {
+      "available": false,
+      "initialized": false,
+      "reason": "No compatible LoRa receiver configured/verified in this environment",
+      "last_rx_ts": null,
+      "packets_received": 0,
+      "last_rssi_dbm": null,
+      "last_snr_db": null
+    }
+  },
+  "host": {
+    "cpu_temp_c": 85.3,
+    "cpu_percent": 38.2,
+    "mem_percent": 66.0,
+    "mem_used_mb": 2670.0,
+    "mem_total_mb": 4045.0,
+    "disk_percent": 44.3,
+    "disk_used_gb": 25.7,
+    "disk_total_gb": 58.0,
+    "uptime_s": 3914,
+    "load_1": 2.26
+  },
+  "recent_detections": [
+    {
+      "id": 22597,
+      "ts": 1796908808.817806,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.748,
+      "hot_pixels": 5,
+      "min_c": 16.0,
+      "max_c": 24.5,
+      "avg_c": 19.68,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.748,
+        "hot_pixels": 5,
+        "threshold_c": 22.18,
+        "min_c": 16.0,
+        "max_c": 24.5,
+        "avg_c": 19.68,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 24.5,
+            "mean_c": 24.05,
+            "delta_c": 3.13,
+            "confidence": 0.748,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22596,
+      "ts": 1796908806.6620255,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.971,
+      "hot_pixels": 14,
+      "min_c": 17.25,
+      "max_c": 26.25,
+      "avg_c": 20.79,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.971,
+        "hot_pixels": 14,
+        "threshold_c": 23.29,
+        "min_c": 17.25,
+        "max_c": 26.25,
+        "avg_c": 20.79,
+        "warmest_centroid": {
+          "x": 4.5,
+          "y": 3.25,
+          "x_norm": 0.6429,
+          "y_norm": 0.4643
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 12,
+            "bbox": {
+              "x_min": 3,
+              "y_min": 1,
+              "x_max": 7,
+              "y_max": 5
+            },
+            "centroid": {
+              "x": 4.5,
+              "y": 3.25,
+              "x_norm": 0.6429,
+              "y_norm": 0.4643
+            },
+            "max_c": 26.25,
+            "mean_c": 23.35,
+            "delta_c": 3.67,
+            "confidence": 0.971,
+            "size_class": "large",
+            "label": "large_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22595,
+      "ts": 1796908804.439664,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.719,
+      "hot_pixels": 5,
+      "min_c": 15.5,
+      "max_c": 24.0,
+      "avg_c": 18.82,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.719,
+        "hot_pixels": 5,
+        "threshold_c": 21.32,
+        "min_c": 15.5,
+        "max_c": 24.0,
+        "avg_c": 18.82,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 24.0,
+            "mean_c": 23.25,
+            "delta_c": 2.71,
+            "confidence": 0.719,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22594,
+      "ts": 1796908802.213335,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.649,
+      "hot_pixels": 5,
+      "min_c": 14.75,
+      "max_c": 23.0,
+      "avg_c": 18.14,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.649,
+        "hot_pixels": 5,
+        "threshold_c": 20.64,
+        "min_c": 14.75,
+        "max_c": 23.0,
+        "avg_c": 18.14,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 23.0,
+            "mean_c": 22.4,
+            "delta_c": 1.98,
+            "confidence": 0.649,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22593,
+      "ts": 1796908799.9123096,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.633,
+      "hot_pixels": 5,
+      "min_c": 14.0,
+      "max_c": 22.75,
+      "avg_c": 17.68,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.633,
+        "hot_pixels": 5,
+        "threshold_c": 20.18,
+        "min_c": 14.0,
+        "max_c": 22.75,
+        "avg_c": 17.68,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 22.75,
+            "mean_c": 22.1,
+            "delta_c": 1.73,
+            "confidence": 0.633,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22592,
+      "ts": 1796908797.8323205,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.673,
+      "hot_pixels": 5,
+      "min_c": 15.0,
+      "max_c": 23.0,
+      "avg_c": 18.09,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.673,
+        "hot_pixels": 5,
+        "threshold_c": 20.59,
+        "min_c": 15.0,
+        "max_c": 23.0,
+        "avg_c": 18.09,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 23.0,
+            "mean_c": 22.5,
+            "delta_c": 2.23,
+            "confidence": 0.673,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22591,
+      "ts": 1796908795.724398,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.646,
+      "hot_pixels": 5,
+      "min_c": 14.75,
+      "max_c": 23.0,
+      "avg_c": 18.34,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.646,
+        "hot_pixels": 5,
+        "threshold_c": 20.84,
+        "min_c": 14.75,
+        "max_c": 23.0,
+        "avg_c": 18.34,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 23.0,
+            "mean_c": 22.2,
+            "delta_c": 2.04,
+            "confidence": 0.646,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22590,
+      "ts": 1796908793.6207078,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.7,
+      "hot_pixels": 5,
+      "min_c": 15.0,
+      "max_c": 23.5,
+      "avg_c": 18.47,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.7,
+        "hot_pixels": 5,
+        "threshold_c": 20.97,
+        "min_c": 15.0,
+        "max_c": 23.5,
+        "avg_c": 18.47,
+        "warmest_centroid": {
+          "x": 4.6,
+          "y": 2.8,
+          "x_norm": 0.6571,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 2,
+              "x_max": 5,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 4.6,
+              "y": 2.8,
+              "x_norm": 0.6571,
+              "y_norm": 0.4
+            },
+            "max_c": 23.5,
+            "mean_c": 22.55,
+            "delta_c": 2.5,
+            "confidence": 0.7,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22589,
+      "ts": 1796908791.5244932,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.665,
+      "hot_pixels": 5,
+      "min_c": 15.25,
+      "max_c": 23.0,
+      "avg_c": 18.13,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.665,
+        "hot_pixels": 5,
+        "threshold_c": 20.63,
+        "min_c": 15.25,
+        "max_c": 23.0,
+        "avg_c": 18.13,
+        "warmest_centroid": {
+          "x": 5.0,
+          "y": 2.0,
+          "x_norm": 0.7143,
+          "y_norm": 0.2857
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 1,
+              "x_max": 6,
+              "y_max": 3
+            },
+            "centroid": {
+              "x": 5.0,
+              "y": 2.0,
+              "x_norm": 0.7143,
+              "y_norm": 0.2857
+            },
+            "max_c": 23.0,
+            "mean_c": 21.7,
+            "delta_c": 2.16,
+            "confidence": 0.665,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22588,
+      "ts": 1796908789.425563,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.705,
+      "hot_pixels": 6,
+      "min_c": 14.75,
+      "max_c": 22.5,
+      "avg_c": 18.17,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.705,
+        "hot_pixels": 6,
+        "threshold_c": 20.67,
+        "min_c": 14.75,
+        "max_c": 22.5,
+        "avg_c": 18.17,
+        "warmest_centroid": {
+          "x": 4.83,
+          "y": 1.83,
+          "x_norm": 0.6905,
+          "y_norm": 0.2619
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 6,
+            "bbox": {
+              "x_min": 4,
+              "y_min": 1,
+              "x_max": 6,
+              "y_max": 3
+            },
+            "centroid": {
+              "x": 4.83,
+              "y": 1.83,
+              "x_norm": 0.6905,
+              "y_norm": 0.2619
+            },
+            "max_c": 22.5,
+            "mean_c": 21.67,
+            "delta_c": 2.22,
+            "confidence": 0.705,
+            "size_class": "medium",
+            "label": "warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22587,
+      "ts": 1796908787.364109,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.593,
+      "hot_pixels": 7,
+      "min_c": 16.25,
+      "max_c": 23.5,
+      "avg_c": 19.31,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.593,
+        "hot_pixels": 7,
+        "threshold_c": 21.81,
+        "min_c": 16.25,
+        "max_c": 23.5,
+        "avg_c": 19.31,
+        "warmest_centroid": {
+          "x": 1.6,
+          "y": 2.8,
+          "x_norm": 0.2286,
+          "y_norm": 0.4
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 5,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 2,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.6,
+              "y": 2.8,
+              "x_norm": 0.2286,
+              "y_norm": 0.4
+            },
+            "max_c": 23.5,
+            "mean_c": 22.65,
+            "delta_c": 1.65,
+            "confidence": 0.593,
+            "size_class": "medium",
+            "label": "warm_region"
+          },
+          {
+            "id": 2,
+            "pixels": 2,
+            "bbox": {
+              "x_min": 0,
+              "y_min": 6,
+              "x_max": 0,
+              "y_max": 7
+            },
+            "centroid": {
+              "x": 0.0,
+              "y": 6.5,
+              "x_norm": 0.0,
+              "y_norm": 0.9286
+            },
+            "max_c": 21.0,
+            "mean_c": 20.62,
+            "delta_c": 2.84,
+            "confidence": 0.429,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 2,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22586,
+      "ts": 1796908785.28983,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.304,
+      "hot_pixels": 2,
+      "min_c": 15.75,
+      "max_c": 22.5,
+      "avg_c": 18.8,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.304,
+        "hot_pixels": 2,
+        "threshold_c": 21.3,
+        "min_c": 15.75,
+        "max_c": 22.5,
+        "avg_c": 18.8,
+        "warmest_centroid": {
+          "x": 1.0,
+          "y": 3.5,
+          "x_norm": 0.1429,
+          "y_norm": 0.5
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 2,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 1,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.0,
+              "y": 3.5,
+              "x_norm": 0.1429,
+              "y_norm": 0.5
+            },
+            "max_c": 22.5,
+            "mean_c": 22.25,
+            "delta_c": 0.5,
+            "confidence": 0.304,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution. Region is small/uncertain.",
+        "available": true
+      }
+    },
+    {
+      "id": 22585,
+      "ts": 1796908783.2159173,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.359,
+      "hot_pixels": 3,
+      "min_c": 15.5,
+      "max_c": 22.75,
+      "avg_c": 18.91,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.359,
+        "hot_pixels": 3,
+        "threshold_c": 21.41,
+        "min_c": 15.5,
+        "max_c": 22.75,
+        "avg_c": 18.91,
+        "warmest_centroid": {
+          "x": 1.33,
+          "y": 3.33,
+          "x_norm": 0.1905,
+          "y_norm": 0.4762
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 3,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.33,
+              "y": 3.33,
+              "x_norm": 0.1905,
+              "y_norm": 0.4762
+            },
+            "max_c": 22.75,
+            "mean_c": 22.08,
+            "delta_c": 0.42,
+            "confidence": 0.359,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22584,
+      "ts": 1796908781.1245751,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.564,
+      "hot_pixels": 3,
+      "min_c": 17.5,
+      "max_c": 25.0,
+      "avg_c": 20.61,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.564,
+        "hot_pixels": 3,
+        "threshold_c": 23.11,
+        "min_c": 17.5,
+        "max_c": 25.0,
+        "avg_c": 20.61,
+        "warmest_centroid": {
+          "x": 1.33,
+          "y": 3.33,
+          "x_norm": 0.1905,
+          "y_norm": 0.4762
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 3,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.33,
+              "y": 3.33,
+              "x_norm": 0.1905,
+              "y_norm": 0.4762
+            },
+            "max_c": 25.0,
+            "mean_c": 24.08,
+            "delta_c": 2.5,
+            "confidence": 0.564,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22583,
+      "ts": 1796908779.0639913,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.637,
+      "hot_pixels": 10,
+      "min_c": 17.75,
+      "max_c": 25.0,
+      "avg_c": 21.08,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.637,
+        "hot_pixels": 10,
+        "threshold_c": 23.58,
+        "min_c": 17.75,
+        "max_c": 25.0,
+        "avg_c": 21.08,
+        "warmest_centroid": {
+          "x": 1.5,
+          "y": 3.0,
+          "x_norm": 0.2143,
+          "y_norm": 0.4286
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 4,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 2,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.5,
+              "y": 3.0,
+              "x_norm": 0.2143,
+              "y_norm": 0.4286
+            },
+            "max_c": 25.0,
+            "mean_c": 24.0,
+            "delta_c": 2.91,
+            "confidence": 0.637,
+            "size_class": "medium",
+            "label": "warm_region"
+          },
+          {
+            "id": 2,
+            "pixels": 2,
+            "bbox": {
+              "x_min": 3,
+              "y_min": 1,
+              "x_max": 4,
+              "y_max": 1
+            },
+            "centroid": {
+              "x": 3.5,
+              "y": 1.0,
+              "x_norm": 0.5,
+              "y_norm": 0.1429
+            },
+            "max_c": 21.75,
+            "mean_c": 21.5,
+            "delta_c": 2.51,
+            "confidence": 0.359,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 2,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22582,
+      "ts": 1796908776.9696527,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.401,
+      "hot_pixels": 3,
+      "min_c": 15.75,
+      "max_c": 22.75,
+      "avg_c": 19.14,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.401,
+        "hot_pixels": 3,
+        "threshold_c": 21.64,
+        "min_c": 15.75,
+        "max_c": 22.75,
+        "avg_c": 19.14,
+        "warmest_centroid": {
+          "x": 1.33,
+          "y": 3.33,
+          "x_norm": 0.1905,
+          "y_norm": 0.4762
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 3,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.33,
+              "y": 3.33,
+              "x_norm": 0.1905,
+              "y_norm": 0.4762
+            },
+            "max_c": 22.75,
+            "mean_c": 22.33,
+            "delta_c": 1.01,
+            "confidence": 0.401,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22581,
+      "ts": 1796908774.8496172,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.276,
+      "hot_pixels": 2,
+      "min_c": 14.75,
+      "max_c": 21.75,
+      "avg_c": 18.03,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.276,
+        "hot_pixels": 2,
+        "threshold_c": 20.53,
+        "min_c": 14.75,
+        "max_c": 21.75,
+        "avg_c": 18.03,
+        "warmest_centroid": {
+          "x": 1.0,
+          "y": 3.5,
+          "x_norm": 0.1429,
+          "y_norm": 0.5
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 2,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 1,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.0,
+              "y": 3.5,
+              "x_norm": 0.1429,
+              "y_norm": 0.5
+            },
+            "max_c": 21.75,
+            "mean_c": 21.5,
+            "delta_c": 0.17,
+            "confidence": 0.276,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution. Region is small/uncertain.",
+        "available": true
+      }
+    },
+    {
+      "id": 22580,
+      "ts": 1796908772.7632048,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.365,
+      "hot_pixels": 3,
+      "min_c": 15.25,
+      "max_c": 22.25,
+      "avg_c": 18.62,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.365,
+        "hot_pixels": 3,
+        "threshold_c": 21.12,
+        "min_c": 15.25,
+        "max_c": 22.25,
+        "avg_c": 18.62,
+        "warmest_centroid": {
+          "x": 1.33,
+          "y": 3.33,
+          "x_norm": 0.1905,
+          "y_norm": 0.4762
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 3,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 2,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.33,
+              "y": 3.33,
+              "x_norm": 0.1905,
+              "y_norm": 0.4762
+            },
+            "max_c": 22.25,
+            "mean_c": 21.92,
+            "delta_c": 0.58,
+            "confidence": 0.365,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+        "available": true
+      }
+    },
+    {
+      "id": 22579,
+      "ts": 1796908770.6863596,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.331,
+      "hot_pixels": 2,
+      "min_c": 15.25,
+      "max_c": 22.5,
+      "avg_c": 18.62,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.331,
+        "hot_pixels": 2,
+        "threshold_c": 21.12,
+        "min_c": 15.25,
+        "max_c": 22.5,
+        "avg_c": 18.62,
+        "warmest_centroid": {
+          "x": 1.0,
+          "y": 3.5,
+          "x_norm": 0.1429,
+          "y_norm": 0.5
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 2,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 1,
+              "y_max": 4
+            },
+            "centroid": {
+              "x": 1.0,
+              "y": 3.5,
+              "x_norm": 0.1429,
+              "y_norm": 0.5
+            },
+            "max_c": 22.5,
+            "mean_c": 22.0,
+            "delta_c": 0.73,
+            "confidence": 0.331,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution. Region is small/uncertain.",
+        "available": true
+      }
+    },
+    {
+      "id": 22578,
+      "ts": 1796908768.623808,
+      "person_detected": true,
+      "detection_type": "thermal_object",
+      "confidence": 0.252,
+      "hot_pixels": 1,
+      "min_c": 15.5,
+      "max_c": 22.5,
+      "avg_c": 19.16,
+      "details": {
+        "person_detected": true,
+        "detection_type": "thermal_object",
+        "confidence": 0.252,
+        "hot_pixels": 1,
+        "threshold_c": 21.66,
+        "min_c": 15.5,
+        "max_c": 22.5,
+        "avg_c": 19.16,
+        "warmest_centroid": {
+          "x": 1.0,
+          "y": 3.0,
+          "x_norm": 0.1429,
+          "y_norm": 0.4286
+        },
+        "regions": [
+          {
+            "id": 1,
+            "pixels": 1,
+            "bbox": {
+              "x_min": 1,
+              "y_min": 3,
+              "x_max": 1,
+              "y_max": 3
+            },
+            "centroid": {
+              "x": 1.0,
+              "y": 3.0,
+              "x_norm": 0.1429,
+              "y_norm": 0.4286
+            },
+            "max_c": 22.5,
+            "mean_c": 22.5,
+            "delta_c": 0.71,
+            "confidence": 0.252,
+            "size_class": "small",
+            "label": "small_warm_region"
+          }
+        ],
+        "region_count": 1,
+        "background_ready": true,
+        "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution. Region is small/uncertain.",
+        "available": true
+      }
+    }
+  ]
+}

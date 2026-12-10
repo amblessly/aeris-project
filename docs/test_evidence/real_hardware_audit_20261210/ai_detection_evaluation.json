@@ -1,0 +1,66 @@
+{
+  "evaluation_id": "ai_detection_eval_20261210",
+  "timestamp_local": "2026-12-10T20:13:00+08:00",
+  "component": "Thermal human-presence / warm-region detection",
+  "actual_method": {
+    "type": "heuristic_rule_based_thermal_region_detection",
+    "trained_model": false,
+    "biometric_identification": false,
+    "description": "Background EMA baseline + per-pixel delta threshold + connected-component blob extraction over AMG8833 8x8 frames. Confidence is heuristic (size/contrast/absolute).",
+    "source_files": [
+      "app/sensors/thermal_processing.py",
+      "app/ai/human_detection.py",
+      "app/config.py"
+    ],
+    "key_parameters": {
+      "THERMAL_PRESENCE_DELTA_C": 3.0,
+      "THERMAL_PRESENCE_MIN_PIXELS": 4,
+      "THERMAL_MIN_VALID_C": -40.0,
+      "THERMAL_MAX_VALID_C": 300.0,
+      "AMG8833_POLL_HZ": 5.0
+    }
+  },
+  "dataset": {
+    "labeled_ground_truth_samples": 0,
+    "labeled_empty_scene_samples": 0,
+    "labeled_human_present_samples": 0,
+    "notes": "No controlled, labeled, ground-truth evaluation dataset was collected during this audit. Live DB contains unlabeled historical detection_event rows; they cannot be used as ground truth."
+  },
+  "metrics": {
+    "TP": null,
+    "TN": null,
+    "FP": null,
+    "FN": null,
+    "accuracy": null,
+    "precision": null,
+    "recall_sensitivity": null,
+    "specificity": null,
+    "f1_score": null,
+    "confusion_matrix": null,
+    "status": "NOT_COMPUTED",
+    "reason": "Missing labeled ground-truth data. Computing accuracy/precision/recall/F1/confusion matrix without labels would be fabricated and is prohibited."
+  },
+  "live_observation": {
+    "api_detection_available": true,
+    "person_detected_at_capture": false,
+    "detection_type": "none",
+    "confidence": 0.0,
+    "background_ready": true,
+    "regions": [],
+    "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution."
+  },
+  "evidence": [
+    "docs/test_evidence/real_hardware_audit_20261210/api_status.json",
+    "docs/test_evidence/real_hardware_audit_20261210/api_thermal_latest.json",
+    "docs/test_evidence/real_hardware_audit_20261210/db_snapshot.json",
+    "app/sensors/thermal_processing.py",
+    "app/ai/human_detection.py"
+  ],
+  "required_to_complete": [
+    "Define labeling protocol and privacy-safe capture procedure",
+    "Collect labeled empty-scene trials (multiple ambient conditions)",
+    "Collect labeled human-present trials at varied distances/positions (ethically, no identifying imagery)",
+    "Record trial-level CSV/JSON with timestamp, ground_truth, prediction, confidence, temp stats",
+    "Compute TP/TN/FP/FN/confusion matrix and derived metrics from labeled data only"
+  ]
+}

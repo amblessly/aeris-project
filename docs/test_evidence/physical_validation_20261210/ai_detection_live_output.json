@@ -1,0 +1,44 @@
+{
+  "person_detected": true,
+  "detection_type": "thermal_object",
+  "confidence": 0.921,
+  "hot_pixels": 7,
+  "threshold_c": 22.95,
+  "min_c": 16.75,
+  "max_c": 25.5,
+  "avg_c": 20.45,
+  "warmest_centroid": {
+    "x": 4.29,
+    "y": 2.86,
+    "x_norm": 0.6122,
+    "y_norm": 0.4082
+  },
+  "regions": [
+    {
+      "id": 1,
+      "pixels": 7,
+      "bbox": {
+        "x_min": 3,
+        "y_min": 2,
+        "x_max": 5,
+        "y_max": 4
+      },
+      "centroid": {
+        "x": 4.29,
+        "y": 2.86,
+        "x_norm": 0.6122,
+        "y_norm": 0.4082
+      },
+      "max_c": 25.5,
+      "mean_c": 24.21,
+      "delta_c": 3.74,
+      "confidence": 0.921,
+      "size_class": "medium",
+      "label": "warm_region"
+    }
+  ],
+  "region_count": 1,
+  "background_ready": true,
+  "note": "General thermal-region detection from real AMG8833 readings; not human identification. Shape is approximate due to 8x8 sensor resolution.",
+  "available": true
+}

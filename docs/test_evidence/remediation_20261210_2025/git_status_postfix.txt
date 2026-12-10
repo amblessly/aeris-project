@@ -1,0 +1,23 @@
+ M app/__init__.py
+ M app/main.py
+ M app/services/data_manager.py
+ M app/services/gps_source.py
+ M app/storage/database.py
+ M config/aeris-groundstation.env.example
+ M docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_AI_Detection_Accuracy_Testing_and_Evaluation.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_Human_Detection_System.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_ALFA_WiFi_Adapter_Integration.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_LoRa_Packet_Delivery_and_Latency_Evaluation.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_LoRa_RSSI_SNR_and_Range_Testing.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/GPS_and_Location/AERIS_ESP32_C3_GPS_Communication.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/GPS_and_Location/AERIS_GPS_Accuracy_and_Positioning_Testing.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_Adafruit_AMG8833_Documentation.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_Raspberry_Pi_5_Documentation.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/INDEX.md
+ M docs/AERIS_COMPLETE_DOCUMENTATION/QA_AND_VERIFICATION_REPORT.md
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Complete_System_Validation_Report.docx
+ M docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Hardware_Test_Run_and_Validation.docx
+ M scripts/setup_hotspot_nmcli.sh
+ M tests/test_thermal_pipeline.py
+?? docs/test_evidence/real_hardware_audit_20261210/
+?? docs/test_evidence/remediation_20261210_2025/

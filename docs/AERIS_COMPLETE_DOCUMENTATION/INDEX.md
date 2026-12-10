@@ -75,3 +75,28 @@ docs/AERIS_COMPLETE_DOCUMENTATION/
 - Thermal detection is **heuristic thermal-region detection**, not biometric human identification.
 - Website typography inspected: primary font is **Bricolage Grotesque** (`website/tailwind.config.js`, `website/src/index.css`, `website/index.html`). DOCX files use Bricolage Grotesque as the primary font name; if not installed on the viewing system, Word/LibreOffice may fall back to an available sans-serif font.
 
+
+
+## 2026-12-10 Real Hardware Audit Addendum
+
+A real-hardware audit was performed on 2026-12-10 (PST, +08:00) on the running Raspberry Pi system. Evidence-backed artifacts were added under:
+
+- `docs/test_evidence/real_hardware_audit_20261210/` (raw API/command/db captures, test matrix, AI evaluation, hardware/final audit reports)
+
+**Important status corrections (evidence-based):**
+- AMG8833: VERIFIED live (0x69, real 8x8 frames, DB logging).
+- RPi5/AERIS service: VERIFIED running.
+- LoRa SX127x: PARTIALLY VERIFIED (service init + TX counters; no on-air RX/RSSI/SNR/range).
+- Wi-Fi: VERIFIED AP active; adapter enumerates as MediaTek MT7612U (0e8d:7612, mt76x2u) — branding/name should be qualified.
+- GPS: PARTIALLY VERIFIED (ESP32 serial + NMEA stream) but BLOCKED for fix/accuracy (no satellite fix indoors).
+- AI detection accuracy metrics: **BLOCKED / NOT COMPUTED** (no labeled ground-truth dataset; no fabricated accuracy).
+- Automated unit tests: **FAILED** (56 ran, 11 failures, 12 errors).
+
+See `docs/test_evidence/real_hardware_audit_20261210/FINAL_AUDIT_REPORT.md`.
+
+
+## 2026-12-10 Remediation Addendum
+- Remediation evidence: `docs/test_evidence/remediation_20261210_2025/`
+- Corrected test-matrix total: 25 rows (VERIFIED-class 16, PARTIALLY VERIFIED 1, BLOCKED 4, NOT TESTED-class 3, FAILED 1).
+- Automated tests after remediation: 56 ran, 0 failures, 0 errors, exit 0.
+- AI accuracy remains BLOCKED (0 independently labeled samples). No defensible accuracy score.

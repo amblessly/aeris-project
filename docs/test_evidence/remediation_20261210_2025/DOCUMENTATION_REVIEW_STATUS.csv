@@ -1,0 +1,92 @@
+path,found,inventoried,reviewed_opened,content_audited_against_source,updated,notes
+docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_AI_Detection_Accuracy_Testing_and_Evaluation.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_AMG8833_Thermal_Integration.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_Detection_Performance_and_Latency.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/AI_and_Detection/AERIS_Human_Detection_System.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_ALFA_WiFi_Adapter_Integration.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_LoRa_Communication_Architecture.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_LoRa_Packet_Delivery_and_Latency_Evaluation.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_LoRa_RSSI_SNR_and_Range_Testing.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_WiFi_Failover_and_Connectivity_Testing.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Communication_and_Networking/AERIS_WiFi_Network_Architecture.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Diagrams/aeris_data_flow.png,True,True,False,False,False,Inventoried only.
+docs/AERIS_COMPLETE_DOCUMENTATION/Diagrams/aeris_system_architecture.png,True,True,False,False,False,Inventoried only.
+docs/AERIS_COMPLETE_DOCUMENTATION/Diagrams/aeris_wiring_overview.png,True,True,False,False,False,Inventoried only.
+docs/AERIS_COMPLETE_DOCUMENTATION/GPS_and_Location/AERIS_ESP32_C3_GPS_Communication.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/GPS_and_Location/AERIS_GPS_Accuracy_and_Positioning_Testing.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/GPS_and_Location/AERIS_GPS_NEO6M_Integration.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/General/AERIS_Project_Overview.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/General/AERIS_Project_Requirements_and_Limitations.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/General/AERIS_System_Architecture.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/General/AERIS_System_Workflow_and_Data_Flow.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/General/AERIS_Technical_Specifications.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_ALFA_AWUS036ACM_Documentation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_Adafruit_AMG8833_Documentation.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_ESP32_C3_SuperMini_Documentation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_GPS_NEO6M_Documentation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_LoRa_SX1278_Documentation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Hardware/AERIS_Raspberry_Pi_5_Documentation.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/INDEX.md,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Installation_and_Deployment/AERIS_Hardware_Assembly_and_Connection_Guide.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Installation_and_Deployment/AERIS_Offline_Deployment_Guide.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Installation_and_Deployment/AERIS_Raspberry_Pi_5_Installation_Guide.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Installation_and_Deployment/AERIS_Software_Installation_and_Configuration.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Installation_and_Deployment/AERIS_Troubleshooting_Manual.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/QA_AND_VERIFICATION_REPORT.md,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/References/AERIS_Technical_References_and_Manufacturer_Datasheets.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/SECOND_PASS_QA_REPORT.md,True,True,False,False,False,Inventoried; not fully content-audited this run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Complete_System_Validation_Report.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Functional_Testing.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Hardware_Software_Traceability_Matrix.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Hardware_Test_Run_and_Validation.docx,True,True,True,True,True,Opened/updated with evidence-based addendum or corrected content.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Performance_and_Latency_Evaluation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Software_Testing_and_Validation.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_System_Integration_Testing.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/AERIS_COMPLETE_DOCUMENTATION/Testing_and_Validation/AERIS_Testing_Master_Matrix.docx,True,True,False,False,False,Inventoried only; not opened/content-audited in this remediation run.
+docs/rpi5-wiring-diagram.png,True,True,False,False,False,Inventoried only.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/REPORT.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/api_detections.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/api_status.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/api_system.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/api_thermal_latest.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/code_hashes.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/config_snapshot_sanitized.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/db_snapshot.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/hardware_inspection.txt,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/live_frame_samples_12x1s.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/other_hardware_inspection.txt,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/recent_detection_analysis.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/service_status.txt,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/system_snapshot.txt,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/technical_verification.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/test_matrix_tc01_tc14.csv,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/test_matrix_tc01_tc14.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/thermal_poll_rate_from_db.json,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/ai_detection_accuracy_20261210_191219/time_and_env_inspection.txt,True,True,False,False,False,Historical evidence folder; not fully re-reviewed this run.
+docs/test_evidence/real_hardware_audit_20261210/AI_DETECTION_EVALUATION_REPORT.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/DOCUMENTATION_INVENTORY.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/FINAL_AUDIT_REPORT.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/HARDWARE_TEST_REPORT.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/SUMMARY_VERIFIED_VS_BLOCKED.md,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/ai_detection_evaluation.json,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/api_detections.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_gps_wireless.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_location_local.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_network.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_status.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_system.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/api_thermal_latest.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/code_integrity_scan.txt,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/db_snapshot.json,True,True,False,False,False,Present in prior audit folder; not fully re-reviewed in this run (raw capture).
+docs/test_evidence/real_hardware_audit_20261210/evidence_index.json,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/hardware_inspection.txt,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/reproduce_commands.sh,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/service_status.txt,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/system_snapshot.txt,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/test_matrix.csv,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/real_hardware_audit_20261210/unittest_output.txt,True,True,True,True,False,Read during remediation to verify prior claims/counts.
+docs/test_evidence/remediation_20261210_2025/api_gps_wireless_postfix.json,True,True,True,True,False,Created during this remediation run.
+docs/test_evidence/remediation_20261210_2025/api_location_local_postfix.json,True,True,True,True,False,Created during this remediation run.
+docs/test_evidence/remediation_20261210_2025/api_status_postfix.json,True,True,True,True,False,Created during this remediation run.
+docs/test_evidence/remediation_20261210_2025/postfix_temp_check.txt,True,True,True,True,False,Created during this remediation run.
+docs/test_evidence/remediation_20261210_2025/unittest_postfix_full.txt,True,True,True,True,False,Created during this remediation run.

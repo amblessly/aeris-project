@@ -1,0 +1,15 @@
+===GREP MLX90640===
+docs/AERIS_COMPLETE_DOCUMENTATION/INDEX.md:72:- Thermal sensor documented as **Original Adafruit AMG8833** (not MLX90640).
+docs/AERIS_COMPLETE_DOCUMENTATION/QA_AND_VERIFICATION_REPORT.md:18:| No MLX90640 as actual sensor | PASS | Only explicit clarification "not MLX90640" appears in AMG8833 hardware status row. |
+===GREP RPi4 in code===
+app/__init__.py:1:"""AERIS application package (Raspberry Pi 4B)."""
+app/main.py:1:"""AERIS main entry point for Raspberry Pi 4B local server."""
+app/services/gps_source.py:8:Raspberry Pi 4B) and exposes the latest fix over the local API. The receiver
+scripts/setup_hotspot_nmcli.sh:4:# Configure Raspberry Pi 4B Wi-Fi hotspot for AERIS ground station using NetworkManager (nmcli).
+config/aeris-groundstation.env.example:1:# AERIS Raspberry Pi 4B ground-station deployment configuration (PROTECTED)
+===GREP simulated/fake/mock in app===
+app/dashboard/routes.py:275:    return JSONResponse({"status": "rejected", "reason": "External/simulated detections are not accepted in production mode"}, status_code=403)
+app/communication/lora_transmitter.py:5:No UDP simulation, random RSSI/SNR fabrication, or fake success reporting is
+app/communication/lora_transmitter.py:256:        """Transmit one JSON telemetry packet. Returns (ok, tx_meta). No fake RSSI/SNR."""
+app/communication/lora_receiver.py:7:No fake packet reception, RSSI, or SNR values are generated.
+app/services/data_manager.py:5:when available. No simulated sensor or radio data is generated.

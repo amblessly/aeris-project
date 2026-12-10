@@ -1,0 +1,173 @@
+{
+  "tables": [
+    "detection_events",
+    "lora_transmissions",
+    "sqlite_sequence",
+    "thermal_readings"
+  ],
+  "detection_events_count": 21042,
+  "lora_transmissions_count": 47056,
+  "sqlite_sequence_count": 3,
+  "thermal_readings_count": 259793,
+  "thermal_readings_latest5": [
+    {
+      "id": 259794,
+      "ts": 1796905088.4504445,
+      "sensor_connected": 1,
+      "min_c": 16.25,
+      "max_c": 25.0,
+      "avg_c": 20.06,
+      "frame_json": "{\"width\": 8, \"height\": 8, \"min_c\": 16.25, \"max_c\": 25.0, \"avg_c\": 20.06, \"timestamp\": 1796905088.490594, \"age_s\": 0.0, \"valid_pixels\": 64, \"invalid_pixels\": 0, \"pixel_count\": 64}",
+      "status_json": "{\"connected\": true, \"sensor\": \"AMG8833\", \"bus\": 1, \"address\": 105, \"refresh_hz\": 5.0, \"last_read_ts\": 1796905088.490594, \"frames_read\": 415, \"error\": null, \"driver\": \"Adafruit_AMG88xx\", \"last_frame_width\": 8, \"last_frame_height\": 8, \"last_valid_pixels\": 64, \"last_invalid_pixels\": 0, \"address_hex\": \"0x69\", \"expected_pixels\": 64, \"resolution\": \"8x8\", \"frame_age_s\": 0.0, \"state\": \"connected\"}"
+    },
+    {
+      "id": 259793,
+      "ts": 1796905081.0307884,
+      "sensor_connected": 1,
+      "min_c": 18.5,
+      "max_c": 26.0,
+      "avg_c": 21.92,
+      "frame_json": "{\"width\": 8, \"height\": 8, \"min_c\": 18.5, \"max_c\": 26.0, \"avg_c\": 21.92, \"timestamp\": 1796905081.0717113, \"age_s\": 0.0, \"valid_pixels\": 64, \"invalid_pixels\": 0, \"pixel_count\": 64}",
+      "status_json": "{\"connected\": true, \"sensor\": \"AMG8833\", \"bus\": 1, \"address\": 105, \"refresh_hz\": 5.0, \"last_read_ts\": 1796905081.0717113, \"frames_read\": 414, \"error\": null, \"driver\": \"Adafruit_AMG88xx\", \"last_frame_width\": 8, \"last_frame_height\": 8, \"last_valid_pixels\": 64, \"last_invalid_pixels\": 0, \"address_hex\": \"0x69\", \"expected_pixels\": 64, \"resolution\": \"8x8\", \"frame_age_s\": 0.0, \"state\": \"connected\"}"
+    },
+    {
+      "id": 259792,
+      "ts": 1796905080.5852387,
+      "sensor_connected": 1,
+      "min_c": 17.25,
+      "max_c": 25.75,
+      "avg_c": 21.54,
+      "frame_json": "{\"width\": 8, \"height\": 8, \"min_c\": 17.25, \"max_c\": 25.75, \"avg_c\": 21.54, \"timestamp\": 1796905080.6290383, \"age_s\": 0.0, \"valid_pixels\": 64, \"invalid_pixels\": 0, \"pixel_count\": 64}",
+      "status_json": "{\"connected\": true, \"sensor\": \"AMG8833\", \"bus\": 1, \"address\": 105, \"refresh_hz\": 5.0, \"last_read_ts\": 1796905080.6290383, \"frames_read\": 413, \"error\": null, \"driver\": \"Adafruit_AMG88xx\", \"last_frame_width\": 8, \"last_frame_height\": 8, \"last_valid_pixels\": 64, \"last_invalid_pixels\": 0, \"address_hex\": \"0x69\", \"expected_pixels\": 64, \"resolution\": \"8x8\", \"frame_age_s\": 0.0, \"state\": \"connected\"}"
+    },
+    {
+      "id": 259791,
+      "ts": 1796905079.7596517,
+      "sensor_connected": 1,
+      "min_c": 17.25,
+      "max_c": 24.75,
+      "avg_c": 20.68,
+      "frame_json": "{\"width\": 8, \"height\": 8, \"min_c\": 17.25, \"max_c\": 24.75, \"avg_c\": 20.68, \"timestamp\": 1796905079.796297, \"age_s\": 0.0, \"valid_pixels\": 64, \"invalid_pixels\": 0, \"pixel_count\": 64}",
+      "status_json": "{\"connected\": true, \"sensor\": \"AMG8833\", \"bus\": 1, \"address\": 105, \"refresh_hz\": 5.0, \"last_read_ts\": 1796905079.796297, \"frames_read\": 412, \"error\": null, \"driver\": \"Adafruit_AMG88xx\", \"last_frame_width\": 8, \"last_frame_height\": 8, \"last_valid_pixels\": 64, \"last_invalid_pixels\": 0, \"address_hex\": \"0x69\", \"expected_pixels\": 64, \"resolution\": \"8x8\", \"frame_age_s\": 0.0, \"state\": \"connected\"}"
+    },
+    {
+      "id": 259790,
+      "ts": 1796905079.3459039,
+      "sensor_connected": 1,
+      "min_c": 17.25,
+      "max_c": 24.5,
+      "avg_c": 20.64,
+      "frame_json": "{\"width\": 8, \"height\": 8, \"min_c\": 17.25, \"max_c\": 24.5, \"avg_c\": 20.64, \"timestamp\": 1796905079.3848476, \"age_s\": 0.0, \"valid_pixels\": 64, \"invalid_pixels\": 0, \"pixel_count\": 64}",
+      "status_json": "{\"connected\": true, \"sensor\": \"AMG8833\", \"bus\": 1, \"address\": 105, \"refresh_hz\": 5.0, \"last_read_ts\": 1796905079.3848476, \"frames_read\": 411, \"error\": null, \"driver\": \"Adafruit_AMG88xx\", \"last_frame_width\": 8, \"last_frame_height\": 8, \"last_valid_pixels\": 64, \"last_invalid_pixels\": 0, \"address_hex\": \"0x69\", \"expected_pixels\": 64, \"resolution\": \"8x8\", \"frame_age_s\": 0.0, \"state\": \"connected\"}"
+    }
+  ],
+  "detection_events_latest5": [
+    {
+      "id": 21043,
+      "ts": 1796905088.4504445,
+      "person_detected": 1,
+      "detection_type": "thermal_object",
+      "confidence": 0.66,
+      "hot_pixels": 7,
+      "min_c": 16.25,
+      "max_c": 25.0,
+      "avg_c": 20.06,
+      "details_json": "{\"person_detected\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.66, \"hot_pixels\": 7, \"threshold_c\": 22.56, \"min_c\": 16.25, \"max_c\": 25.0, \"avg_c\": 20.06, \"warmest_centroid\": {\"x\": 3.0, \"y\": 2.0, \"x_norm\": 0.4286, \"y_norm\": 0.2857}, \"regions\": [{\"id\": 1, \"pixels\": 7, \"bbox\": {\"x_min\": 2, \"y_min\": 1, \"x_max\": 4, \"y_max\": 3}, \"centroid\": {\"x\": 3.0, \"y\": 2.0, \"x_norm\": 0.4286, \"y_norm\": 0.2857}, \"max_c\": 25.0, \"mean_c\": 23.86, \"delta_c\": 0.78, \"confidence\": 0.66, \"size_class\": \"medium\"...(truncated)"
+    },
+    {
+      "id": 21042,
+      "ts": 1796905079.3459039,
+      "person_detected": 1,
+      "detection_type": "thermal_object",
+      "confidence": 0.525,
+      "hot_pixels": 6,
+      "min_c": 17.25,
+      "max_c": 24.5,
+      "avg_c": 20.64,
+      "details_json": "{\"person_detected\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.525, \"hot_pixels\": 6, \"threshold_c\": 23.14, \"min_c\": 17.25, \"max_c\": 24.5, \"avg_c\": 20.64, \"warmest_centroid\": {\"x\": 2.5, \"y\": 3.0, \"x_norm\": 0.3571, \"y_norm\": 0.4286}, \"regions\": [{\"id\": 1, \"pixels\": 6, \"bbox\": {\"x_min\": 2, \"y_min\": 2, \"x_max\": 3, \"y_max\": 4}, \"centroid\": {\"x\": 2.5, \"y\": 3.0, \"x_norm\": 0.3571, \"y_norm\": 0.4286}, \"max_c\": 24.5, \"mean_c\": 24.08, \"delta_c\": 0.38, \"confidence\": 0.525, \"size_class\": \"mediu...(truncated)"
+    },
+    {
+      "id": 21041,
+      "ts": 1796905077.1521204,
+      "person_detected": 1,
+      "detection_type": "thermal_object",
+      "confidence": 0.501,
+      "hot_pixels": 6,
+      "min_c": 17.0,
+      "max_c": 24.25,
+      "avg_c": 20.16,
+      "details_json": "{\"person_detected\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.501, \"hot_pixels\": 6, \"threshold_c\": 22.66, \"min_c\": 17.0, \"max_c\": 24.25, \"avg_c\": 20.16, \"warmest_centroid\": {\"x\": 2.83, \"y\": 2.83, \"x_norm\": 0.4048, \"y_norm\": 0.4048}, \"regions\": [{\"id\": 1, \"pixels\": 6, \"bbox\": {\"x_min\": 2, \"y_min\": 2, \"x_max\": 4, \"y_max\": 4}, \"centroid\": {\"x\": 2.83, \"y\": 2.83, \"x_norm\": 0.4048, \"y_norm\": 0.4048}, \"max_c\": 24.25, \"mean_c\": 23.62, \"delta_c\": -0.09, \"confidence\": 0.501, \"size_class\": ...(truncated)"
+    },
+    {
+      "id": 21040,
+      "ts": 1796905074.9746609,
+      "person_detected": 1,
+      "detection_type": "thermal_object",
+      "confidence": 0.716,
+      "hot_pixels": 10,
+      "min_c": 16.5,
+      "max_c": 24.0,
+      "avg_c": 20.36,
+      "details_json": "{\"person_detected\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.716, \"hot_pixels\": 10, \"threshold_c\": 22.86, \"min_c\": 16.5, \"max_c\": 24.0, \"avg_c\": 20.36, \"warmest_centroid\": {\"x\": 2.4, \"y\": 4.5, \"x_norm\": 0.3429, \"y_norm\": 0.6429}, \"regions\": [{\"id\": 1, \"pixels\": 10, \"bbox\": {\"x_min\": 2, \"y_min\": 2, \"x_max\": 3, \"y_max\": 7}, \"centroid\": {\"x\": 2.4, \"y\": 4.5, \"x_norm\": 0.3429, \"y_norm\": 0.6429}, \"max_c\": 24.0, \"mean_c\": 22.98, \"delta_c\": 1.38, \"confidence\": 0.716, \"size_class\": \"medi...(truncated)"
+    },
+    {
+      "id": 21039,
+      "ts": 1796905072.8086703,
+      "person_detected": 1,
+      "detection_type": "thermal_object",
+      "confidence": 0.45,
+      "hot_pixels": 8,
+      "min_c": 18.0,
+      "max_c": 24.5,
+      "avg_c": 20.77,
+      "details_json": "{\"person_detected\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.45, \"hot_pixels\": 8, \"threshold_c\": 23.27, \"min_c\": 18.0, \"max_c\": 24.5, \"avg_c\": 20.77, \"warmest_centroid\": {\"x\": 2.4, \"y\": 2.6, \"x_norm\": 0.3429, \"y_norm\": 0.3714}, \"regions\": [{\"id\": 1, \"pixels\": 5, \"bbox\": {\"x_min\": 1, \"y_min\": 2, \"x_max\": 3, \"y_max\": 4}, \"centroid\": {\"x\": 2.4, \"y\": 2.6, \"x_norm\": 0.3429, \"y_norm\": 0.3714}, \"max_c\": 24.5, \"mean_c\": 24.2, \"delta_c\": 0.22, \"confidence\": 0.45, \"size_class\": \"medium\", ...(truncated)"
+    }
+  ],
+  "lora_transmissions_latest5": [
+    {
+      "id": 47057,
+      "ts": 1796905085.2383056,
+      "seq": 78,
+      "ok": 1,
+      "bytes": 206,
+      "payload_json": "{\"device\": \"aeris-rpi5-01\", \"ts\": 1796905081.031, \"sensor_connected\": true, \"detection\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.641, \"status\": \"ok\", \"temp\": {\"min\": 18.5, \"max\": 26.0, \"avg\": 21.92}}",
+      "meta_json": "{\"timestamp\": 1796905085.2383056, \"seq\": 78, \"bytes\": 206, \"ok\": true, \"error\": null}"
+    },
+    {
+      "id": 47056,
+      "ts": 1796905079.851764,
+      "seq": 77,
+      "ok": 1,
+      "bytes": 206,
+      "payload_json": "{\"device\": \"aeris-rpi5-01\", \"ts\": 1796905079.76, \"sensor_connected\": true, \"detection\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.53, \"status\": \"ok\", \"temp\": {\"min\": 17.25, \"max\": 24.75, \"avg\": 20.68}}",
+      "meta_json": "{\"timestamp\": 1796905079.851764, \"seq\": 77, \"bytes\": 206, \"ok\": true, \"error\": null}"
+    },
+    {
+      "id": 47055,
+      "ts": 1796905077.5476866,
+      "seq": 76,
+      "ok": 1,
+      "bytes": 205,
+      "payload_json": "{\"device\": \"aeris-rpi5-01\", \"ts\": 1796905077.498, \"sensor_connected\": true, \"detection\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.44, \"status\": \"ok\", \"temp\": {\"min\": 17.0, \"max\": 24.0, \"avg\": 20.03}}",
+      "meta_json": "{\"timestamp\": 1796905077.5476866, \"seq\": 76, \"bytes\": 205, \"ok\": true, \"error\": null}"
+    },
+    {
+      "id": 47054,
+      "ts": 1796905075.4298983,
+      "seq": 75,
+      "ok": 1,
+      "bytes": 207,
+      "payload_json": "{\"device\": \"aeris-rpi5-01\", \"ts\": 1796905075.381, \"sensor_connected\": true, \"detection\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.734, \"status\": \"ok\", \"temp\": {\"min\": 17.0, \"max\": 24.75, \"avg\": 20.54}}",
+      "meta_json": "{\"timestamp\": 1796905075.4298983, \"seq\": 75, \"bytes\": 207, \"ok\": true, \"error\": null}"
+    },
+    {
+      "id": 47053,
+      "ts": 1796905073.2098117,
+      "seq": 74,
+      "ok": 1,
+      "bytes": 206,
+      "payload_json": "{\"device\": \"aeris-rpi5-01\", \"ts\": 1796905073.16, \"sensor_connected\": true, \"detection\": true, \"detection_type\": \"thermal_object\", \"confidence\": 0.699, \"status\": \"ok\", \"temp\": {\"min\": 17.25, \"max\": 24.0, \"avg\": 20.45}}",
+      "meta_json": "{\"timestamp\": 1796905073.2098117, \"seq\": 74, \"bytes\": 206, \"ok\": true, \"error\": null}"
+    }
+  ]
+}

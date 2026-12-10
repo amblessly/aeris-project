@@ -1,0 +1,25 @@
+{
+  "source": "docs/test_evidence/real_hardware_audit_20261210/test_matrix.csv",
+  "total_rows": 25,
+  "status_counts_raw": {
+    "VERIFIED": 11,
+    "VERIFIED (HIGH TEMP WARNING)": 1,
+    "NOT TESTED": 2,
+    "VERIFIED (CODE INSPECTION)": 1,
+    "BLOCKED": 4,
+    "VERIFIED (service-level)": 1,
+    "VERIFIED (serial/NMEA path)": 1,
+    "NOT TESTED (ESP32 currently connected via USB; Wi-Fi bridge not active)": 1,
+    "VERIFIED (API/code inspection)": 1,
+    "PARTIALLY VERIFIED": 1,
+    "FAILED": 1
+  },
+  "status_rollup": {
+    "VERIFIED_class": 16,
+    "PARTIALLY_VERIFIED": 1,
+    "BLOCKED": 4,
+    "NOT_TESTED_class": 3,
+    "FAILED": 1,
+    "total": 25
+  }
+}

@@ -1,0 +1,12 @@
+● aeris-network-monitor.service - AERIS Network Monitor (ALFA AP health/recovery)
+     Loaded: loaded (/etc/systemd/system/aeris-network-monitor.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 20:13:15 PST; 1h 6min ago
+ Invocation: 3aaba91e168c44ad8761d573994cbe77
+   Main PID: 1958 (bash)
+      Tasks: 2 (limit: 4805)
+        CPU: 40.708s
+     CGroup: /system.slice/aeris-network-monitor.service
+             ├─  1958 bash /home/piaeris/Documents/aeris-project/scripts/aeris-network-monitor.sh
+             └─184244 sleep 10
+
+Dec 10 20:13:15 raspberrypi systemd[1]: Started aeris-network-monitor.service - AERIS Network Monitor (ALFA AP health/recovery).

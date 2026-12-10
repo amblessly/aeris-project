@@ -1,0 +1,5 @@
+{
+  "gps_state": "GPS DISCONNECTED",
+  "gps_reason": "no_candidate_port",
+  "gps_fix": null
+}

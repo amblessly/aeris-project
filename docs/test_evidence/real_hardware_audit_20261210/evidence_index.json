@@ -1,0 +1,115 @@
+{
+  "audit_id": "real_hardware_audit_20261210",
+  "timestamp_local": "2026-12-10T20:12:34+08:00",
+  "timezone": "Asia/Manila (PST, +08:00)",
+  "repository": "/home/piaeris/Documents/aeris-project",
+  "git_commit": "f033d08",
+  "git_branch": "main",
+  "evidence_files": [
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/system_snapshot.txt",
+      "type": "raw_command_output",
+      "description": "OS/kernel/CPU/memory/disk/temp/uptime/git snapshot"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/hardware_inspection.txt",
+      "type": "raw_command_output",
+      "description": "I2C scan, lsusb, USB sysfs, ip/iw/nmcli/ethtool, serial device inspection"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/service_status.txt",
+      "type": "raw_command_output",
+      "description": "systemd service status and listening ports"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_status.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/status full snapshot (includes live thermal frame/pixels)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_thermal_latest.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/thermal/latest"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_system.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/system"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_network.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/network"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_detections.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/detections"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_location_local.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/location/local (GPS status)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/api_gps_wireless.json",
+      "type": "raw_api_capture",
+      "description": "GET /api/gps/wireless"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/db_snapshot.json",
+      "type": "raw_db_extract",
+      "description": "SQLite table counts and latest 5 rows per table (frame_json truncated)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/code_integrity_scan.txt",
+      "type": "raw_command_output",
+      "description": "Grep scan for MLX90640/RPi4/simulated/mock/fake references"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/unittest_output.txt",
+      "type": "raw_test_output",
+      "description": "python3 -m unittest discover -s tests -p 'test_*.py' full output (exit 1)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/test_matrix.csv",
+      "type": "structured_results",
+      "description": "Hardware-by-hardware test matrix with status and evidence links"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/ai_detection_evaluation.json",
+      "type": "structured_results",
+      "description": "AI/detection evaluation record (no fabricated accuracy; blocked/missing ground truth)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/HARDWARE_TEST_REPORT.md",
+      "type": "report",
+      "description": "Hardware-by-hardware deep testing report"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/AI_DETECTION_EVALUATION_REPORT.md",
+      "type": "report",
+      "description": "Real-data AI/human detection evaluation report (no fabricated metrics)"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/FINAL_AUDIT_REPORT.md",
+      "type": "report",
+      "description": "Final audit report"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/DOCUMENTATION_INVENTORY.md",
+      "type": "report",
+      "description": "Documentation inventory and verification status"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/SUMMARY_VERIFIED_VS_BLOCKED.md",
+      "type": "report",
+      "description": "Concise verified vs blocked summary"
+    },
+    {
+      "path": "docs/test_evidence/real_hardware_audit_20261210/reproduce_commands.sh",
+      "type": "script",
+      "description": "Reproducible command script for evidence capture"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"transport":"wifi-http","esp32_connected":false,"last_report_age_s":null,"last_report_at":null,"device_id":null,"uptime_ms":null,"gps_module":{"connected":false,"status":"unknown","nmea_sentences":null,"checksum_failures":null,"last_nmea_age_ms":null},"has_fix":false,"fresh":false,"fix":null,"age_s":null,"state":"GPS DISCONNECTED","reason":"esp32_not_connected"}

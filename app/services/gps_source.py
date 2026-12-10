@@ -5,7 +5,7 @@ Why this exists
 Browser geolocation on a desktop/laptop has no offline fix source unless the
 OS is backed by hardware GNSS. This service reads a physically attached
 USB/serial GNSS receiver (e.g. a u-blox USB dongle plugged into the AERIS
-Raspberry Pi 4B) and exposes the latest fix over the local API. The receiver
+Raspberry Pi 5) and exposes the latest fix over the local API. The receiver
 computes its position from GNSS satellites only — no internet, no cloud
 location service, no IP geolocation is involved at any point.
 

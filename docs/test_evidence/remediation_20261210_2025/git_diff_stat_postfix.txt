@@ -1,0 +1,22 @@
+ app/__init__.py                                    |   2 +-
+ app/main.py                                        |   2 +-
+ app/services/data_manager.py                       |  73 ++++++
+ app/services/gps_source.py                         |   2 +-
+ app/storage/database.py                            |  49 +++-
+ config/aeris-groundstation.env.example             |   2 +-
+ ..._Detection_Accuracy_Testing_and_Evaluation.docx | Bin 41482 -> 42112 bytes
+ .../AERIS_Human_Detection_System.docx              | Bin 41456 -> 41893 bytes
+ .../AERIS_ALFA_WiFi_Adapter_Integration.docx       | Bin 40254 -> 40733 bytes
+ ...oRa_Packet_Delivery_and_Latency_Evaluation.docx | Bin 40162 -> 40551 bytes
+ .../AERIS_LoRa_RSSI_SNR_and_Range_Testing.docx     | Bin 40508 -> 40889 bytes
+ .../AERIS_ESP32_C3_GPS_Communication.docx          | Bin 40958 -> 41331 bytes
+ ...AERIS_GPS_Accuracy_and_Positioning_Testing.docx | Bin 40233 -> 40677 bytes
+ .../AERIS_Adafruit_AMG8833_Documentation.docx      | Bin 43129 -> 43506 bytes
+ .../AERIS_Raspberry_Pi_5_Documentation.docx        | Bin 44541 -> 44910 bytes
+ docs/AERIS_COMPLETE_DOCUMENTATION/INDEX.md         |  18 ++
+ .../QA_AND_VERIFICATION_REPORT.md                  |  36 +++
+ .../AERIS_Complete_System_Validation_Report.docx   | Bin 41572 -> 41970 bytes
+ .../AERIS_Hardware_Test_Run_and_Validation.docx    | Bin 40017 -> 40537 bytes
+ scripts/setup_hotspot_nmcli.sh                     |   2 +-
+ tests/test_thermal_pipeline.py                     | 291 +++++++++------------
+ 21 files changed, 298 insertions(+), 179 deletions(-)

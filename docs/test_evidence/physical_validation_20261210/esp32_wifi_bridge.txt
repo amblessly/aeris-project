@@ -1,0 +1,1 @@
+ESP32 not connected; wireless bridge test cannot be performed.

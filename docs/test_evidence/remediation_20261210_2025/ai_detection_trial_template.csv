@@ -1,0 +1,1 @@
+sample_id,timestamp,timezone,ground_truth_label,label_verification_method,detector_prediction,sensor_frame_reference,measured_scene_condition,measured_distance_if_available,measured_ambient_condition_if_available,notes

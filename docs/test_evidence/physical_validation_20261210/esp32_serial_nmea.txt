@@ -1,0 +1,1 @@
+ESP32 not connected; /dev/ttyACM0 not present

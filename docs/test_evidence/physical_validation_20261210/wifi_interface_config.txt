@@ -1,0 +1,33 @@
+ip -br addr:
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             DOWN           
+wlan0            UP             192.168.1.19/24 fe80::e230:c524:9d0:fa79/64 
+wlan1            UP             192.168.4.1/24 fe80::2c0:caff:febf:8026/64
+
+iw dev:
+phy#1
+	Interface wlan1
+		ifindex 4
+		wdev 0x100000001
+		addr 00:c0:ca:bf:80:26
+		ssid AERIS-GroundStation
+		type AP
+		channel 36 (5180 MHz), width: 20 MHz, center1: 5180 MHz
+		txpower 20.00 dBm
+		multicast TXQ:
+			qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+			0	0	0	0	0	0	0	0		0
+phy#0
+	Unnamed/non-netdev interface
+		wdev 0x2
+		addr 9a:fe:54:63:60:1f
+		type P2P-device
+		txpower 31.00 dBm
+	Interface wlan0
+		ifindex 3
+		wdev 0x1
+		addr 98:fe:54:63:60:1f
+		ssid ZTE_5G_TeamBarcelona
+		type managed
+		channel 48 (5240 MHz), width: 80 MHz, center1: 5210 MHz
+		txpower 31.00 dBm

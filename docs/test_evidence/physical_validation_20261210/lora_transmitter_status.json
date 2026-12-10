@@ -1,0 +1,32 @@
+{
+  "transmitter": {
+    "enabled": true,
+    "initialized": true,
+    "chipset_version": 18,
+    "frequency_mhz": 433.0,
+    "last_tx_ts": 1796908809.8719463,
+    "last_tx_ok": true,
+    "last_error": null,
+    "packets_sent_ok": 1784,
+    "packets_sent_failed": 0,
+    "last_rssi_dbm": null,
+    "last_snr_db": null,
+    "mode": "transmitter",
+    "spreading_factor": 7,
+    "bandwidth_hz": 125000,
+    "coding_rate": 5,
+    "tx_power_dbm": 17,
+    "chipset_version_hex": "0x12",
+    "coding_rate_str": "4/5",
+    "bandwidth_khz": 125.0
+  },
+  "receiver": {
+    "available": false,
+    "initialized": false,
+    "reason": "No compatible LoRa receiver configured/verified in this environment",
+    "last_rx_ts": null,
+    "packets_received": 0,
+    "last_rssi_dbm": null,
+    "last_snr_db": null
+  }
+}
