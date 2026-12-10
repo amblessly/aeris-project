@@ -21,13 +21,6 @@ const UAV_ICON_SVG =
   '<svg viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a16,16,0,0,0-16.64-3.95L33.9,94.37A16.08,16.08,0,0,0,35.23,124.7l79.36,26.45,26.45,79.36a16,16,0,0,0,15.14,11,16.23,16.23,0,0,0,3.09-.3,16,16,0,0,0,12.1-11.63L234.09,42.5A16,16,0,0,0,230.14,25.86ZM151.25,215.1,128.11,145.7l63.08-63.08Z"/></svg>';
 const PERSON_ICON_SVG =
   '<svg viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M128,136a36,36,0,1,0-36-36A36,36,0,0,0,128,136Zm0,16c-41.4,0-76,20.66-76,52a12,12,0,0,0,12,12H192a12,12,0,0,0,12-12C204,172.66,169.4,152,128,152Z"/></svg>';
-// Recognizable user/laptop location marker (person glyph — matches the laptop's user)
-const MAP_PIN_SVG = (
-  <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true">
-    <path d="M128,24a104,104,0,0,0-104,104c0,67.4,79.74,133.6,104,153.7 24.06-20,104-86.2,104-153.7A104,104,0,0,0,128,24Zm0,144a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" />
-  </svg>
-);
-
 // A laptop/device without a reliable positioning source (desktop, server, VM, VPN, offline hotspot)
 // typically reports an IP/network-based position with very coarse accuracy. Treat fixes worse than
 // this radius as non-fixes rather than presenting them as the user's location.
@@ -89,11 +82,16 @@ function isDisplayableFix(fix: Pick<LaptopFix, 'lat' | 'lng'>): boolean {
   return true;
 }
 
+type LocalGnssSource = 'browser-geolocation' | 'usb-gnss-nmea' | 'esp32-wifi-nmea';
+function isLocalGnssSource(source: LocalGnssSource | null | undefined): source is 'usb-gnss-nmea' | 'esp32-wifi-nmea' {
+  return source === 'usb-gnss-nmea' || source === 'esp32-wifi-nmea';
+}
+
 // Freshness + plausibility gate for LIVE fixes.
-function isUsableFix(fix: LaptopFix, source: 'browser-geolocation' | 'usb-gnss-nmea'): boolean {
+function isUsableFix(fix: LaptopFix, source: LocalGnssSource): boolean {
   if (!isDisplayableFix(fix)) return false;
   const acc = fix.accuracy;
-  if (source === 'usb-gnss-nmea') {
+  if (isLocalGnssSource(source)) {
     // Hardware GNSS: HDOP-derived estimate may be absent; only reject absurd values.
     if (acc != null && (!Number.isFinite(acc) || acc <= 0 || acc > MAX_ACCURACY_M)) return false;
   } else {
@@ -125,10 +123,12 @@ export function MissionMap() {
   const [mapMissing, setMapMissing] = useState(false);
   const [mapFailed] = useState(false);
   const [livePin, setLivePin] = useState(false); // true while a validated live fix is shown
-  const [liveSource, setLiveSource] = useState<'browser-geolocation' | 'usb-gnss-nmea' | null>(null);
+  const [liveSource, setLiveSource] = useState<LocalGnssSource | null>(null);
   const [localGnss, setLocalGnss] = useState<LocalGnssStatus | null>(null);
   const [showingLastKnown, setShowingLastKnown] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+
+  const gpsState = localGnss?.state ?? 'GPS DISCONNECTED';
 
   const uavAvailable =
     uav.lat != null && uav.lng != null && Number.isFinite(uav.lat) && Number.isFinite(uav.lng);
@@ -207,7 +207,7 @@ export function MissionMap() {
 
   // Fresh, validated fix from any real provider (USB GNSS or browser geolocation).
   // fly = first valid fix of a session, ease = subsequent fixes (skipped for sub-30 m jitter).
-  const applyLaptopFix = (fix: LaptopFix, source: 'browser-geolocation' | 'usb-gnss-nmea', mode: 'fly' | 'ease') => {
+  const applyLaptopFix = (fix: LaptopFix, source: LocalGnssSource, mode: 'fly' | 'ease') => {
     const map = mapRef.current;
     if (!map) return;
     ensureLaptopMarker(fix);
@@ -251,6 +251,11 @@ export function MissionMap() {
     const fallback = useLaptopLocationStore.getState().lastKnown;
     if (fallback && isDisplayableFix(fallback)) {
       renderLastKnownFix(fallback);
+      // If no live fix was ever centered, zoom to last-known so the pin is visible.
+      if (!firstFixCentered.current) {
+        mapRef.current?.flyTo({ center: [fallback.lng, fallback.lat], zoom: Math.max(mapRef.current?.getZoom?.() ?? 15, 15), speed: 1.2 });
+        firstFixCentered.current = true;
+      }
       return;
     }
     hideLaptopMarker();
@@ -324,11 +329,6 @@ export function MissionMap() {
     );
   };
 
-  const enableLocation = () => {
-    setTrackingEnabled(true);
-    startLaptopWatch(true);
-  };
-
   // Initialize MapLibre map (offline, PMTiles-backed)
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -380,7 +380,7 @@ export function MissionMap() {
         center,
         zoom: AERIS_DEFAULT_ZOOM,
         minZoom: AERIS_MIN_ZOOM,
-        // Effective archive's real ceiling (status API: z16 HQ operational archive, z15 nationwide fallback).
+        // Allow overzoom beyond archive max so streets can be inspected closer (tiles scale, no fake tiles).
         maxZoom: cameraMaxZoom,
         // Explicit: all zoom interactions enabled (mouse wheel, trackpad pinch / ctrl+wheel,
         // touch pinch, double-click, keyboard). maxZoom above caps them all at z15.
@@ -514,21 +514,25 @@ export function MissionMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Restore the persisted last-known position once the map is ready — shown only as a
-  // clearly labeled LAST KNOWN marker (amber), never as a live fix, never moving the camera.
+  // Restore the persisted last-known position once the map is ready.
+  // If no live GPS fix is available, still zoom to the last-known pin so the user can see it.
   useEffect(() => {
     if (!mapReady) return;
     const lk = useLaptopLocationStore.getState().lastKnown;
     if (lk && isDisplayableFix(lk) && laptopMarkerVariant.current !== 'live') {
       renderLastKnownFix(lk);
+      if (!firstFixCentered.current) {
+        mapRef.current?.flyTo({ center: [lk.lng, lk.lat], zoom: Math.max(mapRef.current.getZoom(), 15), speed: 1.2 });
+        firstFixCentered.current = true;
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady]);
 
-  // Local USB GNSS poll — active only while tracking is enabled.
+  // Local USB GNSS poll — automatic (ESP32 GPS bridge). Runs on startup without manual action.
   // A fresh local satellite fix outranks the browser's (often coarse/IP-based) position.
   useEffect(() => {
-    if (!trackingEnabled || !mapReady) return;
+    if (!mapReady) return;
     let cancelled = false;
     const poll = async () => {
       try {
@@ -537,23 +541,28 @@ export function MissionMap() {
         setLocalGnss(st);
         const fga = st.fix;
         if (fga && st.fresh) {
+          const source: LocalGnssSource = fga.source === 'esp32-wifi-nmea' ? 'esp32-wifi-nmea' : 'usb-gnss-nmea';
           const fix: LaptopFix = {
             lat: fga.lat,
             lng: fga.lng,
             accuracy: fga.accuracy_m,
             timestamp: fga.timestamp,
-            source: 'usb-gnss-nmea',
+            source,
           };
-          if (isUsableFix(fix, 'usb-gnss-nmea')) {
+          if (isUsableFix(fix, source)) {
             localFreshUntil.current = Date.now() + 5000; // poll interval 2s + margin
             setLocationError(null);
             const shouldFly = !firstFixCentered.current;
-            applyLaptopFix(fix, 'usb-gnss-nmea', shouldFly ? 'fly' : 'ease');
+            applyLaptopFix(fix, source, shouldFly ? 'fly' : 'ease');
             firstFixCentered.current = true;
           }
+        } else {
+          // No fresh local fix: keep LAST KNOWN position pinned (amber), never live.
+          clearLaptopPin();
         }
       } catch {
-        if (!cancelled) setLocalGnss(null); // backend without local-GNSS support, or endpoint down
+        // Endpoint/backend unavailable; keep last known UI state but do not fabricate a fix.
+        if (!cancelled) setLocalGnss((prev) => prev ?? null);
       }
     };
     poll();
@@ -566,7 +575,7 @@ export function MissionMap() {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackingEnabled, mapReady]);
+  }, [mapReady]);
 
   // Watchdog: an ageing live fix must not keep looking live. Downgrade to LAST KNOWN.
   useEffect(() => {
@@ -584,51 +593,67 @@ export function MissionMap() {
   // Stop watcher on unmount
   useEffect(() => () => stopLaptopWatch(), []);
 
+  const esp32Connected = localGnss?.esp32?.connected === true;
+  const gpsModuleConnected = localGnss?.gps_module?.connected === true;
+  const gpsModuleStatus = localGnss?.gps_module?.status ?? (esp32Connected ? 'unknown' : 'not_detected');
+  const gpsSourceLabel = localGnss?.transport === 'wifi' ? 'ESP32 Wi-Fi' : (localGnss?.port ? 'USB Serial' : 'GPS');
+
   return (
-    <div className="lg:col-span-5 panel-card p-0 relative min-h-[300px] lg:min-h-0">
-      <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-md shadow-sm border border-slate-200 flex items-center gap-2">
-        <h2 className="text-sm font-bold text-slate-800">MISSION MAP</h2>
-        <span className="text-[10px] text-slate-500">Street Map</span>
+    <div className="lg:col-span-5 panel-card p-0 relative min-h-[300px] h-full">
+      <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-md shadow-sm border border-slate-200">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-bold text-slate-800">MISSION MAP</h2>
+          <span className="text-[10px] text-slate-500">Street Map</span>
+          <span
+            data-testid="gps-state-badge"
+            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+              gpsState === 'GPS ACTIVE'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : gpsState === 'WAITING FOR GPS FIX'
+                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                  : gpsState === 'GPS SIGNAL LOST'
+                    ? 'bg-orange-50 text-orange-700 border-orange-200'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+            }`}
+            title={localGnss?.port ? `Port: ${localGnss.port}` : (localGnss?.reason ?? 'No GPS device')}
+          >
+            {gpsState}
+          </span>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-slate-600">
+          <span className="font-semibold text-slate-500">{gpsSourceLabel}</span>
+          <span>ESP32: <span className={esp32Connected ? 'text-emerald-700 font-semibold' : 'text-slate-500 font-semibold'}>{esp32Connected ? 'Connected' : 'Disconnected'}</span></span>
+          <span>GPS Module: <span className={gpsModuleConnected ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>{gpsModuleConnected ? (gpsModuleStatus === 'nmea_active' ? 'NMEA Active' : 'Connected') : 'No Data'}</span></span>
+          <span>Fix: <span className={gpsState === 'GPS ACTIVE' ? 'text-emerald-700 font-semibold' : gpsState === 'WAITING FOR GPS FIX' ? 'text-amber-700 font-semibold' : 'text-slate-500 font-semibold'}>{gpsState === 'GPS ACTIVE' ? 'Valid' : gpsState === 'WAITING FOR GPS FIX' ? 'Waiting' : gpsState === 'GPS SIGNAL LOST' ? 'Lost' : 'None'}</span></span>
+        </div>
       </div>
 
-      {/* LIVE chip — provider name; shown only while a validated live fix is displayed */}
+      {/* LIVE GPS LOCATION chip — shown only while a validated live fix is displayed */}
       {livePin && (
-        <div data-testid="live-fix-chip" className="absolute top-14 left-4 z-10 bg-emerald-50/95 border border-emerald-200 text-emerald-900 text-[10px] rounded-md px-2.5 py-1 leading-snug shadow-sm flex items-center gap-1.5">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-          <span className="font-semibold">LIVE</span>
-          <span>— {liveSource === 'usb-gnss-nmea'
-            ? `USB GNSS (NMEA)${localGnss?.port ? ` · ${localGnss.port}` : ''}${localGnss?.fix?.satellites != null ? ` · ${localGnss.fix.satellites} sats` : ''}${localGnss?.fix?.accuracy_m != null ? ` · ±${Math.round(localGnss.fix.accuracy_m)} m` : ''}`
+        <div data-testid="live-fix-chip" className="absolute bottom-4 left-4 z-10 max-w-[calc(100%-6rem)] bg-emerald-50/95 border border-emerald-200 text-emerald-900 text-[10px] rounded-md px-2.5 py-1.5 leading-snug shadow-sm flex items-center gap-1.5">
+          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="font-semibold">LIVE GPS LOCATION</span>
+          <span>— {liveSource === 'usb-gnss-nmea' || liveSource === 'esp32-wifi-nmea'
+            ? `${liveSource === 'esp32-wifi-nmea' ? 'ESP32 Wi-Fi GPS' : 'USB GPS'}${localGnss?.fix?.satellites != null ? ` · ${localGnss.fix.satellites} sats` : ''}${localGnss?.fix?.accuracy_m != null ? ` · ±${Math.round(localGnss.fix.accuracy_m)} m` : ''}`
             : `Browser geolocation${lastKnown?.accuracy != null ? ` · ±${Math.round(lastKnown.accuracy)} m` : ''}`}</span>
         </div>
       )}
 
       {/* LAST KNOWN position banner — amber, unmistakable, never a live claim */}
       {!livePin && showingLastKnown && lastKnown && (
-        <div data-testid="last-known-banner" className="absolute top-14 left-4 right-4 z-10 bg-amber-50 border border-amber-300 text-amber-900 text-[10px] rounded-md px-3 py-1.5 leading-snug shadow-sm">
-          <span className="font-bold">LAST KNOWN POSITION</span> — fix from {new Date(lastKnown.timestamp).toLocaleString()}
-          {lastKnown.source ? ` · ${lastKnown.source === 'usb-gnss-nmea' ? 'USB GNSS (NMEA)' : 'Browser geolocation'}` : ''}.
-          {' '}Not a live fix — no fresh position is available, and the device may have moved. A USB GNSS receiver enables genuine offline satellite positioning.
+        <div data-testid="last-known-banner" className="absolute top-20 left-4 right-4 z-10 bg-amber-50 border border-amber-300 text-amber-900 text-[10px] rounded-md px-3 py-1.5 leading-snug shadow-sm">
+          <span className="font-bold">LAST KNOWN LOCATION</span> — {new Date(lastKnown.timestamp).toLocaleString()}{lastKnown.source === 'usb-gnss-nmea' ? ' · USB GPS' : lastKnown.source === 'esp32-wifi-nmea' ? ' · ESP32 Wi-Fi GPS' : ''}. Not live.
         </div>
       )}
 
       {/* Location error / accuracy hint — shown only when there is no usable fix and no last-known pin */}
       {locationError && !livePin && !showingLastKnown && (
-        <div className="absolute top-14 left-4 right-4 z-10 bg-amber-50 border border-amber-200 text-amber-900 text-[10px] rounded-md px-3 py-1.5 leading-snug">
+        <div className="absolute top-20 left-4 right-4 z-10 bg-amber-50 border border-amber-200 text-amber-900 text-[10px] rounded-md px-3 py-1.5 leading-snug">
           {locationError}
         </div>
       )}
 
-      {/* Single location button (bottom-left) — visible only without a live pin */}
-      {!livePin && (
-        <button
-          onClick={enableLocation}
-          aria-label="Enable location tracking"
-          className="absolute bottom-4 left-4 z-10 flex items-center gap-1.5 h-9 pl-2 pr-3 text-[11px] font-semibold rounded-md shadow-sm border bg-aeris text-white border-aeris hover:bg-aeris-dark transition-colors"
-        >
-          {MAP_PIN_SVG}
-          Enable
-        </button>
-      )}
+
 
       {/* Zoom controls (bottom-right) */}
       <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">

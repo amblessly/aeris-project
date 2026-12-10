@@ -124,9 +124,10 @@ class TestGpsSource(unittest.TestCase):
                 src._stop.set()
                 return real_wait(0)
 
-            with mock.patch.dict("sys.modules", {"serial": fake_serial}):
-                with mock.patch.object(src._stop, "wait", side_effect=wait_and_stop):
-                    src._run()
+            with mock.patch("os.path.exists", return_value=True):
+                with mock.patch.dict("sys.modules", {"serial": fake_serial}):
+                    with mock.patch.object(src._stop, "wait", side_effect=wait_and_stop):
+                        src._run()
 
             st = src.status()
             self.assertTrue(st["enabled"])
@@ -134,6 +135,7 @@ class TestGpsSource(unittest.TestCase):
             self.assertIsNone(st["fix"])
             self.assertIsNotNone(st["reason"])
             self.assertIn("open_failed", st["reason"])
+            self.assertEqual(st["state"], "GPS DISCONNECTED")
 
     def test_stale_fix_reported_not_fresh(self):
         import importlib
@@ -153,9 +155,46 @@ class TestGpsSource(unittest.TestCase):
         self.assertIsNotNone(st["fix"])
         self.assertFalse(st["fresh"])
         self.assertEqual(st["reason"], "stale_fix")
+        self.assertEqual(st["state"], "GPS SIGNAL LOST")
         self.assertGreater(st["age_s"], 60.0)
 
-    def test_missing_serial_data_reports_no_fix(self):
+    def test_active_fix_reports_gps_active(self):
+        import importlib
+        import app.services.gps_source as gs
+
+        importlib.reload(gs)
+        src = gs.GpsSource()
+        src._enabled = True
+        src._port = "/dev/ttyACM0"
+        src._tracker.feed_line("$GPRMC,120001.000,A,1420.1234,N,12045.5678,E,0.52,120.00,280326,,,A*68")
+        src._tracker.feed_line("$GPGGA,120001.000,1420.1234,N,12045.5678,E,1,08,0.9,45.2,M,39.0,M,,*6B")
+        st = src.status()
+        self.assertEqual(st["state"], "GPS ACTIVE")
+        self.assertTrue(st["fresh"])
+        self.assertTrue(st["connected"])
+        self.assertIsNotNone(st["fix"])
+        self.assertAlmostEqual(st["fix"]["lat"], 14.33539, places=4)
+        self.assertAlmostEqual(st["fix"]["lng"], 120.759463, places=4)
+        self.assertEqual(st["fix"]["satellites"], 8)
+        self.assertEqual(st["fix"]["hdop"], 0.9)
+
+    def test_signal_lost_after_previous_fix(self):
+        import importlib
+        import app.services.gps_source as gs
+
+        importlib.reload(gs)
+        src = gs.GpsSource()
+        src._enabled = True
+        src._port = "/dev/ttyACM0"
+        src._had_fix = True
+        src._last_fix_mono = time.monotonic() - 30
+        # No current valid fix in tracker (e.g. RMC went void / GGA quality 0)
+        st = src.status()
+        self.assertEqual(st["state"], "GPS SIGNAL LOST")
+        self.assertIsNone(st["fix"])
+        self.assertTrue(st["connected"])
+
+    def test_missing_serial_data_reports_waiting_for_fix(self):
         with mock.patch.dict(
             os.environ,
             {"AERIS_GPS_ENABLED": "on", "AERIS_GPS_PORT": "/dev/mock-gps"},
@@ -188,36 +227,40 @@ class TestGpsSource(unittest.TestCase):
             fake_serial = mock.Mock()
             fake_serial.Serial.side_effect = FakeSerialObj
 
-            with mock.patch.dict("sys.modules", {"serial": fake_serial}):
-                src._run()
+            with mock.patch("os.path.exists", return_value=True):
+                with mock.patch.dict("sys.modules", {"serial": fake_serial}):
+                    src._run()
 
             st = observed.get("status", {})
             self.assertTrue(st.get("enabled"))
             self.assertTrue(st.get("available"))
+            self.assertTrue(st.get("connected"))
             self.assertIsNone(st.get("fix"))
-            self.assertEqual(st.get("reason"), "no_fix")
+            self.assertEqual(st.get("state"), "WAITING FOR GPS FIX")
+            self.assertEqual(st.get("reason"), "waiting_for_fix")
 
 
 class TestGpsTelemetryPipeline(unittest.TestCase):
-    def test_system_state_includes_gps(self):
-        import tempfile
-        from app.config import DATA_DIR
-        from app.services.data_manager import DataManager
+    def test_gps_status_shape_for_api(self):
+        """The /api/location/local contract returns the GPS status payload."""
+        import importlib
+        import app.services.gps_source as gs
 
-        with mock.patch("app.services.data_manager.gps_status", return_value={
-            "enabled": True,
-            "available": True,
-            "fresh": True,
-            "fix": {"lat": 14.3, "lng": 120.7, "satellites": 7, "fix_quality": 1},
-            "reason": None,
-        }):
-            dm = DataManager()
-            state = dm.get_state()
-        self.assertIn("gps", state)
-        self.assertTrue(state["gps"]["fresh"])
-        self.assertEqual(state["gps"]["fix"]["lat"], 14.3)
-        self.assertIn("health", state)
-        self.assertIn("gps", state["health"]["subsystems"])
+        importlib.reload(gs)
+        src = gs.GpsSource()
+        src._enabled = True
+        src._port = "/dev/ttyACM0"
+        src._tracker.feed_line("$GPRMC,120001.000,A,1420.1234,N,12045.5678,E,0.52,120.00,280326,,,A*68")
+        src._tracker.feed_line("$GPGGA,120001.000,1420.1234,N,12045.5678,E,1,08,0.9,45.2,M,39.0,M,,*6B")
+        st = src.status()
+        # Required by the frontend and by the AERIS GPS contract
+        for key in ("state", "connected", "fix", "fresh", "port", "baud", "available"):
+            self.assertIn(key, st)
+        self.assertEqual(st["state"], "GPS ACTIVE")
+        fix = st["fix"]
+        for key in ("lat", "lng", "altitude_m", "satellites", "hdop", "accuracy_m", "source"):
+            self.assertIn(key, fix)
+        self.assertEqual(fix["source"], "usb-gnss-nmea")
 
 
 if __name__ == "__main__":

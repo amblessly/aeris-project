@@ -11,23 +11,24 @@ import { useAppStore } from './stores/appStore';
 import { useWebSocket } from './hooks/useWebSocket';
 
 function App() {
-  const { activeTab, modalOpen } = useAppStore();
+  const { activeTab, modalOpen, detectionAlert } = useAppStore();
 
   // Connect to local AERIS backend (same host/port). No simulated data fallback.
   useWebSocket();
 
+  const overlayOpen = modalOpen || !!detectionAlert;
   useEffect(() => {
-    if (modalOpen) {
+    if (overlayOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
     }
-  }, [modalOpen]);
+  }, [overlayOpen]);
 
   return (
     <div className="h-screen w-screen flex text-sm font-sans">
       <Sidebar />
-      <main className="flex-1 flex flex-col relative overflow-hidden bg-slate-100">
+      <main className="flex-1 flex flex-col relative overflow-hidden bg-white">
         <Header />
         <div className="flex-1 overflow-y-auto lg:overflow-hidden p-4 lg:p-6 scroll-smooth">
           {activeTab === 'dashboard' && <Dashboard />}

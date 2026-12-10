@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 # Ensure test import does not require real hardware initialization side effects.
-os.environ.setdefault("AERIS_MLX90640_ENABLED", "1")
+os.environ.setdefault("AERIS_AMG8833_ENABLED", "1")
 os.environ.setdefault("AERIS_LORA_ENABLED", "1")
 
 from app.services.data_manager import DataManager  # noqa: E402
@@ -22,7 +22,7 @@ class DummySensor:
         return None
 
     def status(self):
-        return {"connected": False, "sensor": "MLX90640", "error": "Not initialized"}
+        return {"connected": False, "sensor": "AMG8833", "error": "Not initialized"}
 
 
 class DummyLoRaTx:
@@ -55,7 +55,7 @@ class TestHealthModel(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.db_path = Path(self.tmp.name) / "t.db"
-        with mock.patch("app.services.data_manager.MLX90640Sensor", return_value=DummySensor()), \
+        with mock.patch("app.services.data_manager.AMG8833Sensor", return_value=DummySensor()), \
              mock.patch("app.services.data_manager.LoRaTransmitter", return_value=DummyLoRaTx()), \
              mock.patch("app.services.data_manager.LoRaReceiver", return_value=DummyLoRaRx()), \
              mock.patch("app.services.data_manager.Database") as db_cls:

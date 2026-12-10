@@ -35,6 +35,7 @@ from app.config import (
 )
 from app.services.data_manager import DataManager
 from app.services.gps_source import gps_status, start_gps_source
+from app.services.gps_wireless import gps_wireless_status, update_gps_wireless
 
 manager = DataManager()
 
@@ -48,20 +49,22 @@ app.add_middleware(
 )
 
 
-def _map_detection_event(ev: dict[str, Any]) -> dict[str, Any] | None:
+def _map_detection_event(ev: dict[str, Any], *, is_new: bool = False) -> dict[str, Any] | None:
     details = ev.get("details") or {}
     if not ev.get("person_detected"):
         return None
     ts = ev.get("ts") or time.time()
+    lat = details.get("lat") if isinstance(details.get("lat"), (int, float)) else None
+    lng = details.get("lng") if isinstance(details.get("lng"), (int, float)) else None
     return {
         "id": f"DET-{int(ev.get('id', 0))}-{int(ts)}",
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ts)),
         "confidence": round(float(ev.get("confidence") or 0.0) * 100.0, 1),
-        "lat": None,
-        "lng": None,
-        "altitude": None,
+        "lat": lat,
+        "lng": lng,
+        "altitude": details.get("altitude_m"),
         "distance": None,
-        "status": "new",
+        "status": "new" if is_new else "logged",
         "detection_type": ev.get("detection_type") or details.get("detection_type"),
         "hot_pixels": ev.get("hot_pixels") or details.get("hot_pixels"),
         "thermal": {
@@ -69,35 +72,14 @@ def _map_detection_event(ev: dict[str, Any]) -> dict[str, Any] | None:
             "max_c": ev.get("max_c"),
             "avg_c": ev.get("avg_c"),
         },
-        "source": "mlx90640",
+        "source": "amg8833",
     }
 
 
 def _legacy_compat_messages(state: dict[str, Any]) -> list[dict[str, Any]]:
-    msgs: list[dict[str, Any]] = []
-    # Legacy telemetry removed: it duplicated system_state with incomplete fields and caused UI flicker.
-    # Keep only explicit detection events for compatibility.
-    det = state.get("detection") or {}
-    if det.get("available") and det.get("person_detected"):
-        msgs.append({
-            "type": "detection",
-            "id": f"THERM-{int(time.time())}",
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(state.get("timestamp", time.time()))),
-            "confidence": round(float(det.get("confidence") or 0.0) * 100.0, 1),
-            "lat": None,
-            "lng": None,
-            "altitude": None,
-            "distance": None,
-            "detection_type": det.get("detection_type"),
-            "thermal": {
-                "min_c": det.get("min_c"),
-                "max_c": det.get("max_c"),
-                "avg_c": det.get("avg_c"),
-            },
-            "source": "mlx90640",
-            "status": "new",
-        })
-    return msgs
+    # Detections are delivered via system_state.recent_detections (5s cadence, one-by-one).
+    # Do not emit per-tick legacy detection messages to avoid flooding the UI with "new" items.
+    return []
 
 
 @app.on_event("startup")
@@ -121,15 +103,52 @@ async def api_status() -> dict[str, Any]:
 
 @app.get("/api/location/local")
 async def api_location_local() -> dict[str, Any]:
-    """Latest fix from the local serial GNSS receiver (USB GPS/gnss dongle, NMEA 0183).
+    """Latest GPS status for AERIS.
 
-    Fully offline: coordinates come from satellite fixes computed by the receiver,
-    never from internet/IP geolocation or cloud APIs. `fix` is null until a real,
-    valid fix has been received; `fresh` is false once the fix is older than the
-    configured freshness window. Use the coordinates only as a live position when
-    `fresh` is true; otherwise they are a clearly-labeled last-known position.
+    Sources (automatic, no internet/IP geolocation):
+    - Wireless ESP32 GPS bridge over AERIS Wi-Fi (preferred when fresh)
+    - Local serial GNSS receiver (USB NMEA) attached to the Raspberry Pi
+
+    `fix` is null until a real, valid fix has been received; `fresh` is false once
+    the fix is older than the configured freshness window. Use coordinates only as a
+    live position when `fresh` is true; otherwise treat as last-known/not-live.
     """
     return gps_status()
+
+
+@app.post("/api/gps/ingest")
+async def api_gps_ingest(request: Request) -> dict[str, Any]:
+    """Receive a GPS report from the ESP32 Wi-Fi GPS bridge.
+
+    The ESP32 connects to the AERIS Wi-Fi AP and POSTs real NMEA/GPS status here.
+    This endpoint never fabricates coordinates; it only stores what the device reports.
+    """
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    if not isinstance(payload, dict):
+        return JSONResponse({"ok": False, "error": "invalid_payload"}, status_code=400)
+
+    # Optional shared token (defense-in-depth on local AP). If AERIS_GPS_INGEST_TOKEN
+    # is set, the ESP32 must send the same token as X-AERIS-GPS-TOKEN header or "token" field.
+    import os
+    expected = os.getenv("AERIS_GPS_INGEST_TOKEN", "").strip()
+    if expected:
+        supplied = request.headers.get("x-aeris-gps-token") or payload.get("token") or ""
+        if not isinstance(supplied, str) or supplied.strip() != expected:
+            return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+        # Do not persist token inside stored payload
+        payload = {k: v for k, v in payload.items() if k != "token"}
+
+    status = update_gps_wireless(payload)
+    return {"ok": True, "accepted": True, "status": status}
+
+
+@app.get("/api/gps/wireless")
+async def api_gps_wireless() -> dict[str, Any]:
+    """Status of the wireless ESP32 GPS bridge (connection/module/fix)."""
+    return gps_wireless_status()
 
 
 @app.get("/api/system")
@@ -142,6 +161,16 @@ async def api_system() -> dict[str, Any]:
         "sensor": state.get("sensor"),
         "lora": state.get("lora"),
         "host": state.get("host"),
+        "timestamp": state.get("timestamp"),
+    }
+
+
+@app.get("/api/network")
+async def api_network() -> dict[str, Any]:
+    state = manager.get_state()
+    return {
+        "network": state.get("network"),
+        "wifi": state.get("wifi"),
         "timestamp": state.get("timestamp"),
     }
 
@@ -184,12 +213,34 @@ async def api_connection_wifi_secret() -> JSONResponse:
 @app.get("/api/thermal/latest")
 async def api_thermal_latest() -> dict[str, Any]:
     state = manager.get_state()
+    thermal = state.get("thermal") or {}
+    sensor = state.get("sensor") or {}
+    # Primary shape requested for AMG8833 real-time integration (actual sensor data only).
     return {
-        "sensor": state.get("sensor"),
-        "thermal": state.get("thermal"),
+        "sensor": "AMG8833",
+        "address": (sensor.get("address_hex") or thermal.get("address") or "0x69"),
+        "resolution": (thermal.get("resolution") or sensor.get("resolution") or "8x8"),
+        "connected": bool(sensor.get("connected")) and bool(thermal.get("available")),
+        "state": sensor.get("state") or ("connected" if sensor.get("connected") else "disconnected"),
+        "unit": "C",
+        "pixels": thermal.get("pixels") if thermal.get("available") else None,
+        "min_c": thermal.get("min_c"),
+        "max_c": thermal.get("max_c"),
+        "avg_c": thermal.get("avg_c"),
+        "timestamp": thermal.get("timestamp_iso") or thermal.get("timestamp") or state.get("timestamp"),
+        "timestamp_epoch": thermal.get("timestamp") or state.get("timestamp"),
+        "frame_age_s": thermal.get("frame_age_s"),
+        "stale": bool(thermal.get("stale")),
+        "error": sensor.get("error"),
+        "thermal": thermal,
+        "sensor_info": sensor,
         "detection": state.get("detection"),
-        "timestamp": state.get("timestamp"),
     }
+
+
+@app.get("/api/thermal")
+async def api_thermal() -> dict[str, Any]:
+    return await api_thermal_latest()
 
 
 @app.get("/api/detections")
@@ -197,8 +248,8 @@ async def api_detections() -> dict[str, Any]:
     state = manager.get_state()
     events = state.get("recent_detections") or []
     mapped = []
-    for ev in events:
-        m = _map_detection_event(ev)
+    for i, ev in enumerate(events):
+        m = _map_detection_event(ev, is_new=(i == 0))
         if m:
             mapped.append(m)
     return {"detections": mapped, "count": len(mapped), "source": "local_storage"}
@@ -301,8 +352,18 @@ def _pmtiles_header(path: Path | None = None) -> dict[str, Any] | None:
 
 
 def _effective_pmtiles() -> tuple[Path, dict[str, Any] | None, str]:
-    """Pick the archive to serve: the Maragondon high-zoom archive (z0–17) when present and
-    valid, otherwise the nationwide z0–15 archive. Never modifies either file."""
+    """Pick the archive to serve.
+
+    Default to the nationwide Philippines archive (z0-15) so the whole country renders
+    offline. Fall back to the Maragondon/Cavite high-zoom extract only when the
+    nationwide archive is unavailable. Never modifies either file."""
+    try:
+        if MAP_PMTILES_PATH.is_file() and MAP_PMTILES_PATH.stat().st_size > 0:
+            h = _pmtiles_header(MAP_PMTILES_PATH)
+            if h is not None:
+                return MAP_PMTILES_PATH, h, "nationwide"
+    except Exception:
+        pass
     try:
         if MAP_PMTILES_HQ_PATH.is_file() and MAP_PMTILES_HQ_PATH.stat().st_size > 0:
             h = _pmtiles_header(MAP_PMTILES_HQ_PATH)

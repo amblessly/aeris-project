@@ -12,7 +12,7 @@ export interface LaptopFix {
   accuracy: number | null;
   timestamp: number;
   /** Which real provider produced this fix. */
-  source?: 'browser-geolocation' | 'usb-gnss-nmea';
+  source?: 'browser-geolocation' | 'usb-gnss-nmea' | 'esp32-wifi-nmea';
 }
 
 interface LaptopLocationState {

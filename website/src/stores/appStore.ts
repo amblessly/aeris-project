@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { UAVTelemetry, CommLinks, SurvivorDetection, Mission } from '../types';
+import type { UAVTelemetry, CommLinks, SurvivorDetection, Mission, AMG8833SensorStatus, AMG8833ThermalState } from '../types';
 
 export interface Settings {
   comm: {
@@ -33,9 +33,10 @@ export interface SystemState {
   device?: any;
   network?: any;
   wifi?: any;
-  sensor?: any;
-  thermal?: any;
+  sensor?: AMG8833SensorStatus | any;
+  thermal?: AMG8833ThermalState | any;
   detection?: any;
+  gps?: any;
   lora?: any;
   host?: any;
   recent_detections?: any[];
@@ -47,6 +48,12 @@ interface AppState {
   modalOpen: boolean;
   alertAcknowledged: boolean;
   missionTimeSeconds: number;
+
+  // Human detection popup alert (actual detection events only)
+  detectionAlert: SurvivorDetection | null;
+  lastDetectionAlertId: string | null;
+  lastDetectionAlertAt: number;
+  lastDetectionSeenAt: number;
 
   wsConnected: boolean;
   system: SystemState | null;
@@ -74,6 +81,8 @@ interface AppState {
   updateEnvironment: (data: Partial<{ temperature: number | null; condition: string }>) => void;
 
   setActiveTab: (tab: AppState['activeTab']) => void;
+  dismissDetectionAlert: () => void;
+  openDetectionAlertFor: (detection: SurvivorDetection) => void;
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
   setModalOpen: (open: boolean) => void;
@@ -166,29 +175,48 @@ function mergeTelemetry<T>(prev: T, incoming: unknown): T {
   return prev;
 }
 
+const DETECTIONS_SYNC_INTERVAL_MS = 2000;
+const DETECTION_ALERT_COOLDOWN_MS = 90_000;
+const DETECTION_EPISODE_GAP_MS = 30_000;
+let lastDetectionsSyncAt = 0;
+
+function isRealThermalDetection(d: SurvivorDetection | undefined | null): boolean {
+  if (!d) return false;
+  const t = (d.detection_type || '').toLowerCase();
+  return d.source === 'amg8833' || t === 'thermal_presence' || t === 'thermal_object';
+}
+
 function mapSystemToDetections(system: SystemState | null): SurvivorDetection[] {
   const events = system?.recent_detections || [];
   const mapped: SurvivorDetection[] = [];
+  let seen = 0;
   for (const ev of events) {
     if (!ev?.person_detected) continue;
     const ts = typeof ev.ts === 'number' ? new Date(ev.ts * 1000).toLocaleString() : String(ev.ts || '');
+    // Only the latest detection is shown as "new"; older ones become "logged".
+    // This gives one-by-one updates as new detections arrive (2s cadence).
+    const isNewest = seen === 0;
+    const d = (ev.details || {}) as any;
+    const lat = typeof ev.lat === 'number' ? ev.lat : (typeof d.lat === 'number' ? d.lat : null);
+    const lng = typeof ev.lng === 'number' ? ev.lng : (typeof d.lng === 'number' ? d.lng : null);
     mapped.push({
-      id: String(ev.id ?? `DET-${ts}`),
+      id: String(ev.id ?? ('DET-' + ts)),
       timestamp: ts,
       confidence: Math.round(Number(ev.confidence ?? 0) * 1000) / 10,
-      lat: null,
-      lng: null,
-      altitude: null,
+      lat,
+      lng,
+      altitude: (typeof d.altitude_m === 'number' ? d.altitude_m : null),
       distance: null,
-      status: 'new',
+      status: isNewest ? 'new' : 'acknowledged',
       detection_type: ev.detection_type,
       thermal: {
         min_c: ev.min_c,
         max_c: ev.max_c,
         avg_c: ev.avg_c,
       },
-      source: 'mlx90640',
+      source: (ev.source as string) || 'amg8833',
     });
+    seen += 1;
   }
   return mapped;
 }
@@ -201,6 +229,12 @@ export const useAppStore = create<AppState>()(
       modalOpen: false,
       alertAcknowledged: false,
       missionTimeSeconds: 0,
+
+      // Human detection popup alert (actual detection events only)
+      detectionAlert: null,
+      lastDetectionAlertId: null,
+      lastDetectionAlertAt: 0,
+      lastDetectionSeenAt: 0,
 
       wsConnected: false,
       system: null,
@@ -279,34 +313,84 @@ export const useAppStore = create<AppState>()(
       },
 
       setActiveTab: (tab) => set({ activeTab: tab, sidebarOpen: false }),
+      dismissDetectionAlert: () => set({ detectionAlert: null, modalOpen: false }),
+      openDetectionAlertFor: (detection) => set({ detectionAlert: detection, lastDetectionAlertId: detection.id, lastDetectionAlertAt: Date.now() }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
-      setModalOpen: (open) => set({ modalOpen: open }),
+      setModalOpen: (open) => set((s) => {
+        if (open) {
+          const latest = s.detectionAlert || s.detections.find((d) => d.status === 'new') || s.detections[0] || null;
+          return {
+            modalOpen: true,
+            detectionAlert: latest,
+            lastDetectionAlertId: latest?.id ?? s.lastDetectionAlertId,
+            lastDetectionAlertAt: latest ? Date.now() : s.lastDetectionAlertAt,
+          };
+        }
+        return { modalOpen: false, detectionAlert: null };
+      }),
       acknowledgeAlert: () => {
         set((s) => ({
           alertAcknowledged: true,
+          modalOpen: false,
+          detectionAlert: null,
           detections: s.detections.map((d) =>
             d.status === 'new' ? { ...d, status: 'acknowledged' as const } : d
           ),
         }));
-        setTimeout(() => {
-          set({ modalOpen: false });
-        }, 300);
       },
       incrementMissionTime: () => set((s) => ({ missionTimeSeconds: s.missionTimeSeconds + 1 })),
 
       updateUAV: (data) => set((s) => ({ uav: { ...s.uav, ...data } })),
       updateLink: (type, data) =>
         set((s) => ({ link: { ...s.link, [type]: { ...s.link[type], ...data } } })),
-      addDetection: (detection) => set((s) => ({ detections: [detection, ...s.detections] })),
+      addDetection: (detection) => set((s) => ({
+        detections: [
+          detection,
+          ...s.detections.map((d) => d.status === 'new' ? { ...d, status: 'acknowledged' as const } : d),
+        ].slice(0, 100),
+      })),
       upsertDetection: (detection) => set((s) => {
         const idx = s.detections.findIndex((d) => d.id === detection.id);
+        const now = Date.now();
+        let detectionAlert = s.detectionAlert;
+        let lastDetectionAlertId = s.lastDetectionAlertId;
+        let lastDetectionAlertAt = s.lastDetectionAlertAt;
+
+        const shouldAlert = isRealThermalDetection(detection)
+          && detection.status === 'new'
+          && !s.detectionAlert
+          && detection.id !== s.lastDetectionAlertId
+          && (now - s.lastDetectionAlertAt) >= DETECTION_ALERT_COOLDOWN_MS;
+
+        if (shouldAlert) {
+          detectionAlert = detection;
+          lastDetectionAlertId = detection.id;
+          lastDetectionAlertAt = now;
+        } else if (isRealThermalDetection(detection) && detection.status === 'new' && detection.id !== s.lastDetectionAlertId) {
+          // Track latest real detection id to avoid re-alerting same event after cooldown logic races.
+          lastDetectionAlertId = detection.id;
+        }
+
         if (idx >= 0) {
           const next = [...s.detections];
           next[idx] = { ...next[idx], ...detection };
-          return { detections: next };
+          // Keep only newest as new
+          const newestId = detection.id;
+          return {
+            detections: next.map((d) => ({ ...d, status: d.id === newestId ? (d.status === 'new' ? 'new' : d.status) : (d.status === 'new' ? 'acknowledged' : d.status) })),
+            detectionAlert,
+            lastDetectionAlertId,
+            lastDetectionAlertAt,
+          };
         }
-        return { detections: [detection, ...s.detections].slice(0, 100) };
+        const demoted = s.detections.map((d) => d.status === 'new' ? { ...d, status: 'acknowledged' as const } : d);
+        return {
+          detections: [detection, ...demoted].slice(0, 100),
+          detectionAlert,
+          lastDetectionAlertId,
+          lastDetectionAlertAt,
+        };
       }),
       updateEnvironment: (data) => set((s) => ({ environment: { ...s.environment, ...data } })),
       setWsConnected: (connected) => set({ wsConnected: connected }),
@@ -342,10 +426,51 @@ export const useAppStore = create<AppState>()(
           (merged as any).thermal = { ...nextThermal, stale: !!incomingThermal.stale };
         }
 
-        const detections = mapSystemToDetections(merged);
+        const now = Date.now();
+        const shouldSyncDetections = now - lastDetectionsSyncAt >= DETECTIONS_SYNC_INTERVAL_MS;
+        const detections = shouldSyncDetections ? mapSystemToDetections(merged) : null;
+        if (shouldSyncDetections) lastDetectionsSyncAt = now;
+
+        const nextDetections = detections && detections.length ? detections : s.detections;
+
+        // Trigger popup only for actual detection events (real thermal detections from system_state).
+        // Baseline guard: skip the first sync (when no previous system state existed) to avoid
+        // popping up for historical detections on page load.
+        let detectionAlert = s.detectionAlert;
+        let lastDetectionAlertId = s.lastDetectionAlertId;
+        let lastDetectionAlertAt = s.lastDetectionAlertAt;
+        let lastDetectionSeenAt = s.lastDetectionSeenAt;
+        if (shouldSyncDetections && prev && detections && detections.length > 0) {
+          const newest = detections[0];
+          const isNewReal = newest.status === 'new' && isRealThermalDetection(newest);
+          if (isNewReal) {
+            const previousSeenAt = lastDetectionSeenAt;
+            lastDetectionSeenAt = now;
+            const isDifferentEvent = newest.id !== lastDetectionAlertId;
+            const cooldownPassed = (now - lastDetectionAlertAt) >= DETECTION_ALERT_COOLDOWN_MS;
+            const newEpisode = lastDetectionAlertId === null || (now - previousSeenAt) >= DETECTION_EPISODE_GAP_MS;
+            const alertVisible = !!s.detectionAlert;
+            // Show when a new real detection episode arrives and there is no active popup.
+            if (isDifferentEvent && !alertVisible && (cooldownPassed || newEpisode)) {
+              detectionAlert = newest;
+              lastDetectionAlertId = newest.id;
+              lastDetectionAlertAt = now;
+            } else if (isDifferentEvent && alertVisible) {
+              // Keep the existing popup (prevent duplicate/spam) but remember latest id.
+              lastDetectionAlertId = newest.id;
+            } else if (!isDifferentEvent) {
+              // Same event still active; nothing to do.
+            }
+          }
+        }
+
         return {
           system: merged,
-          detections: detections.length ? detections : s.detections,
+          detections: nextDetections,
+          detectionAlert,
+          lastDetectionAlertId,
+          lastDetectionAlertAt,
+          lastDetectionSeenAt,
         };
       }),
     }),

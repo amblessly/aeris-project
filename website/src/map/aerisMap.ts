@@ -5,8 +5,8 @@ import { Protocol } from 'pmtiles';
 // Max camera zoom. The HQ operational archive (aeris-hq.pmtiles, Maragondon/Cavite bbox)
 // provides genuine tiles through z16; the nationwide fallback archive provides z0–15 only and
 // the camera is clamped to the archive's real maxzoom via /api/map/status on both map views.
-export const AERIS_DEFAULT_CENTER: [number, number] = [120.7408, 14.3045];
-export const AERIS_DEFAULT_ZOOM = 13;
+export const AERIS_DEFAULT_CENTER: [number, number] = [121.7740, 12.8797]; // Philippines overview
+export const AERIS_DEFAULT_ZOOM = 5;
 export const AERIS_MIN_ZOOM = 0;
 export const AERIS_MAX_ZOOM = 16;
 

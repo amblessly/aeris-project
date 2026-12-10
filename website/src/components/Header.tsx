@@ -11,6 +11,21 @@ function formatUptime(seconds: number | null | undefined) {
   return `${h}:${m}:${s}`;
 }
 
+function StatItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="shrink-0">
+      <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-[0.08em] mb-0.5">{label}</div>
+      <div className="font-semibold text-slate-800 whitespace-nowrap tabular-nums tracking-tight">{value}</div>
+    </div>
+  );
+}
+
 export function Header() {
   const { system, toggleSidebar, setActiveTab, detections } = useAppStore();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -20,8 +35,7 @@ export function Header() {
   const host = system?.host;
   const hostReady = !!host;
 
-  const newDetections = detections.filter(d => d.status === 'new');
-  const acknowledgedDetections = detections.filter(d => d.status === 'acknowledged');
+  const newDetections = detections.filter((d) => d.status === 'new');
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -33,52 +47,60 @@ export function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  return (
-    <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 shrink-0 z-50">
-      <div className="flex items-center shrink-0">
-        <button
-          className="lg:hidden p-2 text-slate-500 hover:bg-slate-50 rounded-lg"
-          onClick={toggleSidebar}
-        >
-          <Icon name="list" className="text-2xl" />
-        </button>
-      </div>
+  const stats = [
+    {
+      label: 'CPU Temp',
+      value: hostReady && host?.cpu_temp_c != null ? `${host.cpu_temp_c.toFixed(1)}°C` : 'N/A',
+    },
+    {
+      label: 'CPU Usage',
+      value: hostReady && host?.cpu_percent != null ? `${host.cpu_percent.toFixed(1)}%` : 'N/A',
+    },
+    {
+      label: 'Memory',
+      value:
+        hostReady && host?.mem_used_mb != null && host?.mem_total_mb != null
+          ? `${Math.round(host.mem_used_mb)}/${Math.round(host.mem_total_mb)} MB`
+          : 'N/A',
+    },
+    {
+      label: 'Disk',
+      value: hostReady && host?.disk_percent != null ? `${host.disk_percent.toFixed(1)}%` : 'N/A',
+    },
+    {
+      label: 'Uptime',
+      value: hostReady ? formatUptime(host?.uptime_s) : 'N/A',
+    },
+    {
+      label: 'Load (1m)',
+      value: hostReady && host?.load_1 != null ? host.load_1.toFixed(2) : 'N/A',
+    },
+  ];
 
-      <div className="hidden md:flex flex-1 min-w-0 mx-4 overflow-x-auto hide-scrollbar">
-        <div className="flex items-center gap-6 px-2 lg:px-4 text-xs">
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">CPU Temp</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.cpu_temp_c != null ? `${host.cpu_temp_c.toFixed(1)}°C` : 'N/A'}</div>
-          </div>
-          <div className="w-px h-6 bg-slate-200 shrink-0" />
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">CPU Usage</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.cpu_percent != null ? `${host.cpu_percent.toFixed(1)}%` : 'N/A'}</div>
-          </div>
-          <div className="w-px h-6 bg-slate-200 shrink-0" />
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Memory</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.mem_used_mb != null && host?.mem_total_mb != null ? `${Math.round(host.mem_used_mb)}/${Math.round(host.mem_total_mb)} MB` : 'N/A'}</div>
-          </div>
-          <div className="w-px h-6 bg-slate-200 shrink-0" />
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Disk</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.disk_percent != null ? `${host.disk_percent.toFixed(1)}%` : 'N/A'}</div>
-          </div>
-          <div className="w-px h-6 bg-slate-200 shrink-0" />
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Uptime</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady ? formatUptime(host?.uptime_s) : 'N/A'}</div>
-          </div>
-          <div className="w-px h-6 bg-slate-200 shrink-0" />
-          <div className="shrink-0">
-            <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Load (1m)</div>
-            <div className="font-mono font-semibold text-slate-800">{hostReady && host?.load_1 != null ? host.load_1.toFixed(2) : 'N/A'}</div>
+  return (
+    <header className="bg-white border-b border-slate-200 shrink-0 z-50">
+      <div className="h-16 lg:h-20 flex items-center gap-2 sm:gap-3 px-3 lg:px-6">
+        <div className="flex items-center shrink-0">
+          <button
+            className="lg:hidden p-2 -ml-1 text-slate-500 hover:bg-slate-50 rounded-lg"
+            onClick={toggleSidebar}
+          >
+            <Icon name="list" className="text-2xl" />
+          </button>
+        </div>
+
+        <div className="flex-1 min-w-0 overflow-x-auto hide-scrollbar">
+          <div className="flex items-center text-[10px] sm:text-xs min-w-max px-1">
+            {stats.map((stat, i) => (
+              <div key={stat.label} className="flex items-center shrink-0">
+                <StatItem label={stat.label} value={stat.value} />
+                {i < stats.length - 1 && <div className="w-px h-6 bg-slate-200 shrink-0 mx-3 sm:mx-5" />}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-3 lg:gap-5">
+        <div className="flex items-center gap-2 sm:gap-3 lg:gap-5 shrink-0">
         <div className="relative" ref={notifRef}>
           <button
             className="relative text-slate-400 hover:text-slate-600 transition-colors p-2 rounded-lg"
@@ -104,7 +126,7 @@ export function Header() {
               </div>
 
               <div className="max-h-96 overflow-y-auto">
-                {newDetections.length === 0 && acknowledgedDetections.length === 0 ? (
+                {newDetections.length === 0 ? (
                   <div className="px-4 py-8 text-center text-slate-400 text-sm">
                     <Icon name="bell" className="text-3xl mx-auto mb-2 opacity-50" />
                     <p>No notifications</p>
@@ -124,7 +146,7 @@ export function Header() {
                           <IconFill name="warning-circle" className="text-base" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-slate-800">Survivor Detected</div>
+                          <div className="text-sm font-semibold text-slate-800">Thermal detection</div>
                           <div className="text-xs text-slate-500 truncate">
                             {d.lat != null && d.lng != null ? `${d.lat.toFixed(4)}°, ${d.lng.toFixed(4)}°` : "Location N/A"}
                           </div>
@@ -134,30 +156,6 @@ export function Header() {
                           </div>
                         </div>
                         <div className="w-2 h-2 rounded-full bg-danger shrink-0 mt-2 animate-pulse" />
-                      </button>
-                    ))}
-
-                    {acknowledgedDetections.slice(0, 5).map((d) => (
-                      <button
-                        key={d.id}
-                        onClick={() => {
-                          setActiveTab('detections');
-                          setNotifOpen(false);
-                        }}
-                        className="w-full px-4 py-3 flex items-start gap-3 hover:bg-slate-50 border-b border-slate-100 text-left transition-colors opacity-60"
-                      >
-                        <div className="w-8 h-8 rounded-full bg-green-100 text-aeris flex items-center justify-center shrink-0">
-                          <IconFill name="check-circle" className="text-base" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-slate-800">Survivor Acknowledged</div>
-                          <div className="text-xs text-slate-500 truncate">
-                            {d.lat != null && d.lng != null ? `${d.lat.toFixed(4)}°, ${d.lng.toFixed(4)}°` : "Location N/A"}
-                          </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
-                            {d.timestamp} · {Math.round(d.confidence)}%
-                          </div>
-                        </div>
                       </button>
                     ))}
                   </>
@@ -225,6 +223,7 @@ export function Header() {
             </>
           )}
         </div>
+      </div>
       </div>
     </header>
   );

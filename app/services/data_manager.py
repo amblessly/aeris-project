@@ -1,16 +1,19 @@
 """Central runtime state and hardware polling loop.
 
-Collects real thermal frames from MLX90640, runs thermal presence detection,
-stores events, and transmits selected telemetry over LoRa when available.
-No simulated sensor or radio data is generated.
+Collects real thermal frames from the AMG8833 Grid-EYE (8x8), runs thermal
+presence detection, stores events, and transmits selected telemetry over LoRa
+when available. No simulated sensor or radio data is generated.
 """
 from __future__ import annotations
 
 import asyncio
+import glob
 import os
+import platform
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from typing import Any, Optional
@@ -19,14 +22,28 @@ from app.ai.human_detection import detect_human_presence
 from app.communication.lora_receiver import LoRaReceiver
 from app.communication.lora_transmitter import LoRaTransmitter
 from app.config import (
+    AMG8833_POLL_HZ,
     DEVICE_ID,
     DEVICE_NAME,
     HOTSPOT_IP,
     HOTSPOT_SSID,
+    HOTSPOT_SUBNET_CIDR,
     LORA_TX_INTERVAL_S,
-    MLX90640_REFRESH_HZ,
+    WIFI_AP_CON_NAME,
+    WIFI_BACKUP_AP_CON_NAME,
+    WIFI_BACKUP_IFACE,
+    WIFI_FAILOVER_ALLOW_SYSTEM_CHANGES,
+    WIFI_FAILOVER_ENABLED,
+    WIFI_FAILOVER_HYSTERESIS,
+    WIFI_FAILOVER_MAX_BACKOFF_S,
+    WIFI_FAILOVER_RECOVERY_CHECKS,
+    WIFI_PREFERRED_BAND,
+    WIFI_PREFERRED_CHANNEL,
+    WIFI_PRIMARY_IFACE,
+    WIFI_RECONNECT_BACKOFF_S,
+    WIFI_STATUS_CACHE_S,
 )
-from app.sensors.mlx90640 import MLX90640Sensor
+from app.sensors.amg8833 import AMG8833Sensor
 from app.sensors.thermal_processing import frame_to_heatmap_values
 from app.storage.database import Database
 
@@ -44,7 +61,7 @@ class DataManager:
     WIFI_STABLE_CHECKS = 2
 
     def __init__(self) -> None:
-        self.sensor = MLX90640Sensor()
+        self.sensor = AMG8833Sensor()
         self.lora_tx = LoRaTransmitter()
         self.lora_rx = LoRaReceiver()
         self.db = Database()
@@ -54,6 +71,9 @@ class DataManager:
         self._subscribers: set[asyncio.Queue] = set()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._last_lora_tx = 0.0
+        self._last_detection_log_ts = 0.0
+        self._last_detection_publish_ts = 0.0
+        self._cached_recent_detections: list[dict[str, Any]] = []
         self._wifi_cache: dict[str, Any] | None = None
         self._wifi_cache_ts: float = 0.0
         self._wifi_verified: dict[str, Any] | None = None
@@ -62,6 +82,23 @@ class DataManager:
         self._cpu_prev_total: int | None = None
         self._cpu_prev_idle: int | None = None
         self._last_good_host: dict[str, Any] = {}
+        # Wi-Fi failover / AERIS AP management state
+        self._wifi_failover: dict[str, Any] = {
+            "active_interface": None,
+            "failover_state": "unknown",
+            "failover_reason": "not_evaluated",
+            "primary_unhealthy_checks": 0,
+            "primary_healthy_checks": 0,
+            "backup_unhealthy_checks": 0,
+            "backup_healthy_checks": 0,
+            "last_switch_ts": None,
+            "last_recovery_ts": None,
+            "backoff_until_ts": 0.0,
+            "backoff_s": 0.0,
+            "system_changes_applied": False,
+        }
+        self._network_cache: dict[str, Any] | None = None
+        self._network_cache_ts: float = 0.0
         self._state: dict[str, Any] = self._initial_state()
 
     def _get_host_stats(self) -> dict[str, Any]:
@@ -183,7 +220,7 @@ class DataManager:
                 "mode": None,
                 "details": "Not checked yet",
             },
-            "sensor": {"connected": False, "sensor": "MLX90640", "error": "Not initialized"},
+            "sensor": {"connected": False, "sensor": "AMG8833", "error": "Not initialized", "state": "initializing", "address_hex": "0x69", "resolution": "8x8"},
             "thermal": {
                 "available": False,
                 "frame": None,
@@ -191,6 +228,8 @@ class DataManager:
                 "min_c": None,
                 "max_c": None,
                 "avg_c": None,
+                "unit": "C",
+                "resolution": "8x8",
             },
             "detection": {
                 "available": False,
@@ -264,9 +303,9 @@ class DataManager:
         self.sensor.connect()
         self.lora_tx.init()
         self.lora_rx.start()
-        # Polling interval based on sensor refresh where possible
-        interval = 1.0 / float(MLX90640_REFRESH_HZ) if MLX90640_REFRESH_HZ > 0 else 0.5
-        interval = max(0.25, min(2.0, interval))
+        # Polling interval based on sensor poll rate (AMG8833 supports 1/10 FPS)
+        interval = 1.0 / float(AMG8833_POLL_HZ) if AMG8833_POLL_HZ > 0 else 0.2
+        interval = max(0.1, min(2.0, interval))
         while not self._stop.is_set():
             ts = time.time()
             frame = self.sensor.read_frame()
@@ -283,6 +322,13 @@ class DataManager:
                 thermal = {
                     "available": True,
                     "stale": False,
+                    "sensor": "AMG8833",
+                    "address": "0x69",
+                    "resolution": f"{frame.width}x{frame.height}",
+                    "connected": bool(sensor_status.get("connected")),
+                    "unit": "C",
+                    "timestamp": frame.timestamp,
+                    "timestamp_iso": time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(frame.timestamp)),
                     "frame": {
                         "width": frame.width,
                         "height": frame.height,
@@ -296,6 +342,7 @@ class DataManager:
                         "pixel_count": frame.width * frame.height,
                     },
                     "heatmap": heatmap,
+                    "pixels": heatmap,
                     "min_c": round(frame.min_c, 2),
                     "max_c": round(frame.max_c, 2),
                     "avg_c": round(frame.avg_c, 2),
@@ -314,6 +361,7 @@ class DataManager:
                     detection = detect_human_presence(self.sensor.last_frame) if self.sensor.last_frame else (prev_state.get("detection") or detect_human_presence(None))
                     thermal = dict(prev_thermal)
                     thermal["stale"] = True
+                    thermal["connected"] = bool(sensor_status.get("connected"))
                     prev_ts = ((thermal.get("frame") or {}).get("timestamp"))
                     if isinstance(prev_ts, (int, float)):
                         thermal["frame_age_s"] = round(max(0.0, ts - float(prev_ts)), 3)
@@ -324,8 +372,16 @@ class DataManager:
                     thermal = {
                         "available": False,
                         "stale": False,
+                        "sensor": "AMG8833",
+                        "address": "0x69",
+                        "resolution": "8x8",
+                        "connected": bool(sensor_status.get("connected")),
+                        "unit": "C",
+                        "timestamp": None,
+                        "timestamp_iso": None,
                         "frame": None,
                         "heatmap": None,
+                        "pixels": None,
                         "min_c": None,
                         "max_c": None,
                         "avg_c": None,
@@ -338,12 +394,27 @@ class DataManager:
                 except Exception:
                     pass
 
-            # Log detection events on presence or state changes; keep simple: log when detected
+            # Log detection events at most once every 2s to avoid spam (one-by-one updates).
             if detection.get("available") and detection.get("person_detected"):
-                try:
-                    self.db.log_detection_event(ts, detection)
-                except Exception:
-                    pass
+                if (ts - self._last_detection_log_ts) >= 2.0:
+                    try:
+                        det_log = dict(detection)
+                        try:
+                            from app.services.gps_source import gps_status as _gps_status
+                            gs = _gps_status()
+                            fix = (gs or {}).get('fix') or {}
+                            if (gs or {}).get('fresh') and isinstance(fix.get('lat'), (int,float)) and isinstance(fix.get('lng'), (int,float)):
+                                det_log['lat'] = fix.get('lat')
+                                det_log['lng'] = fix.get('lng')
+                                det_log['altitude_m'] = fix.get('altitude_m')
+                                det_log['gps_accuracy_m'] = fix.get('accuracy_m')
+                                det_log['gps_satellites'] = fix.get('satellites')
+                        except Exception:
+                            pass
+                        self.db.log_detection_event(ts, det_log)
+                        self._last_detection_log_ts = ts
+                    except Exception:
+                        pass
 
             # LoRa telemetry transmission (selected, real)
             lora_tx_status = self.lora_tx.status.to_dict()
@@ -366,25 +437,42 @@ class DataManager:
                 self._last_lora_tx = now
 
             try:
-                recent = self.db.recent_detections(limit=20)
+                if (now - self._last_detection_publish_ts) >= 2.0 or not hasattr(self, "_cached_recent_detections"):
+                    recent = self.db.recent_detections(limit=20)
+                    self._cached_recent_detections = recent
+                    self._last_detection_publish_ts = now
+                else:
+                    recent = self._cached_recent_detections
             except Exception:
-                recent = []
+                recent = getattr(self, "_cached_recent_detections", [])
 
             wifi_status = self._get_stable_wifi_status()
-            state = {
-                "type": "system_state",
-                "timestamp": ts,
-                "device": {"id": DEVICE_ID, "name": DEVICE_NAME},
-                "network": {
+            try:
+                network_status = self._get_network_status()
+            except Exception as e:
+                network_status = {
                     "hotspot_ssid": HOTSPOT_SSID,
                     "hotspot_ip": HOTSPOT_IP,
                     "dashboard_url": f"http://{HOTSPOT_IP}:5000",
                     "internet_required": False,
-                },
+                    "network_health": "unknown",
+                    "error": str(e),
+                }
+            try:
+                from app.services.gps_source import gps_status as _gps_status
+                gps = _gps_status()
+            except Exception:
+                gps = {"state": "GPS DISCONNECTED", "fresh": False, "fix": None, "reason": "gps_status_error"}
+            state = {
+                "type": "system_state",
+                "timestamp": ts,
+                "device": {"id": DEVICE_ID, "name": DEVICE_NAME},
+                "network": network_status,
                 "wifi": wifi_status,
                 "sensor": sensor_status,
                 "thermal": thermal,
                 "detection": detection,
+                "gps": gps,
                 "lora": {
                     "transmitter": lora_tx_status,
                     "receiver": self.lora_rx.status.to_dict(),
@@ -519,17 +607,22 @@ class DataManager:
                     cur_type = None
                     cur_ssid = None
                     for line in out.splitlines():
-                        line = line.rstrip()
-                        m = re.match(r"\s*Interface\s+(\S+)", line)
+                        raw = line.rstrip()
+                        m = re.match(r"\s*Interface\s+(\S+)", raw)
                         if m:
                             if cur_if:
                                 iw_blocks.append({"interface": cur_if, "type": cur_type, "ssid": cur_ssid})
                             cur_if = m.group(1); cur_type = None; cur_ssid = None
                             continue
-                        m = re.match(r"\s*type\s+(\S+)", line)
+                        if re.match(r"\s*Unnamed/non-netdev interface", raw):
+                            if cur_if:
+                                iw_blocks.append({"interface": cur_if, "type": cur_type, "ssid": cur_ssid})
+                            cur_if = None; cur_type = None; cur_ssid = None
+                            continue
+                        m = re.match(r"\s*type\s+(\S+)", raw)
                         if m and cur_if:
                             cur_type = m.group(1)
-                        m = re.match(r"\s*ssid\s+(.+)", line)
+                        m = re.match(r"\s*ssid\s+(.+)", raw)
                         if m and cur_if:
                             cur_ssid = m.group(1).strip()
                     if cur_if:
@@ -878,6 +971,447 @@ class DataManager:
         self._wifi_cache = out
         self._wifi_cache_ts = now
         return out
+
+    # ---- Wi-Fi failover / AERIS network management ----
+
+    def _wifi_iface_snapshot(self, iface: str) -> dict[str, Any]:
+        """Best-effort snapshot of a Wi-Fi interface for failover decisions."""
+        snap: dict[str, Any] = {
+            "interface": iface,
+            "exists": False,
+            "up": False,
+            "connected": False,
+            "ssid": None,
+            "signal_dbm": None,
+            "band": None,
+            "ipv4": None,
+            "state": "unknown",
+            "reason": "not_checked",
+        }
+        if not iface:
+            snap["reason"] = "missing_interface"
+            return snap
+        try:
+            code, out, _ = _run_cmd(["ip", "-br", "link", "show", "dev", iface])
+            if code != 0 or not out.strip():
+                snap["reason"] = "interface_missing"
+                return snap
+            snap["exists"] = True
+            flags = out.splitlines()[0]
+            snap["up"] = "UP" in flags or ",UP" in flags or "<UP" in flags
+            if not snap["up"]:
+                snap["state"] = "down"
+                snap["reason"] = "down"
+                return snap
+
+            # IP
+            c2, out2, _ = _run_cmd(["ip", "-4", "-br", "addr", "show", "dev", iface])
+            if c2 == 0 and out2.strip():
+                parts = out2.splitlines()[0].split()
+                if len(parts) >= 3:
+                    snap["ipv4"] = parts[2].split("/")[0]
+
+            # nmcli state
+            c3, out3, _ = _run_cmd(["nmcli", "-t", "-f", "DEVICE,STATE,CONNECTION", "dev", "status"])
+            conn_name = None
+            if c3 == 0:
+                for line in out3.splitlines():
+                    p = line.split(":")
+                    if p and p[0] == iface:
+                        dev_state = p[2] if len(p) > 2 else ""
+                        conn_name = p[3] if len(p) > 3 else (":".join(p[3:]) if len(p) > 3 else None)
+                        snap["connected"] = "connected" in dev_state.lower()
+                        snap["state"] = "connected" if snap["connected"] else dev_state.lower() or "disconnected"
+                        break
+
+            # iw info for ssid/band/freq
+            c4, out4, _ = _run_cmd(["iw", "dev", iface, "info"])
+            if c4 == 0 and out4:
+                m = re.search(r"ssid\s+(.+)", out4)
+                if m:
+                    snap["ssid"] = m.group(1).strip()
+                m = re.search(r"channel\s+\d+\s+\((\d+)\s+MHz\)", out4)
+                if m:
+                    freq = int(m.group(1))
+                    snap["band"] = "5ghz" if freq > 4000 else "2.4ghz"
+                if "type AP" in out4:
+                    snap["connected"] = True if snap["up"] else snap["connected"]
+                    snap["state"] = "ap" if snap["up"] else snap["state"]
+
+            if snap["connected"]:
+                snap["reason"] = "connected"
+            elif snap["up"]:
+                snap["reason"] = "disconnected"
+            return snap
+        except Exception as e:
+            snap["reason"] = f"error:{e}"
+            return snap
+
+    def _evaluate_wifi_failover(self, now: float) -> dict[str, Any]:
+        """Evaluate/select primary vs backup Wi-Fi interface.
+
+        Contract used by tests and by runtime monitoring. It only makes system
+        changes when explicitly allowed and when safe; tests patch snapshots and
+        expect deterministic state transitions.
+        """
+        mod = sys.modules[__name__]
+        cfg_enabled = bool(getattr(mod, "WIFI_FAILOVER_ENABLED", WIFI_FAILOVER_ENABLED))
+        primary = str(getattr(mod, "WIFI_PRIMARY_IFACE", WIFI_PRIMARY_IFACE) or "")
+        backup = str(getattr(mod, "WIFI_BACKUP_IFACE", WIFI_BACKUP_IFACE) or "")
+        hyst = int(getattr(mod, "WIFI_FAILOVER_HYSTERESIS", WIFI_FAILOVER_HYSTERESIS))
+        rec = int(getattr(mod, "WIFI_FAILOVER_RECOVERY_CHECKS", WIFI_FAILOVER_RECOVERY_CHECKS))
+        backoff = float(getattr(mod, "WIFI_RECONNECT_BACKOFF_S", WIFI_RECONNECT_BACKOFF_S))
+        max_backoff = float(getattr(mod, "WIFI_FAILOVER_MAX_BACKOFF_S", WIFI_FAILOVER_MAX_BACKOFF_S))
+        allow_changes = bool(getattr(mod, "WIFI_FAILOVER_ALLOW_SYSTEM_CHANGES", WIFI_FAILOVER_ALLOW_SYSTEM_CHANGES))
+
+        st = self._wifi_failover
+        st["system_changes_applied"] = False
+
+        if not cfg_enabled:
+            st.update({
+                "active_interface": primary or None,
+                "failover_state": "disabled",
+                "failover_reason": "disabled_by_config",
+                "backoff_until_ts": 0.0,
+            })
+            return dict(st)
+
+        # utilities check
+        if platform.system() == "Linux":
+            if not (shutil.which("nmcli") or shutil.which("iw") or shutil.which("ip")):
+                st.update({
+                    "active_interface": primary or None,
+                    "failover_state": "unavailable",
+                    "failover_reason": "network_utilities_unavailable",
+                })
+                return dict(st)
+        else:
+            # non-linux: only utilities we rely on in tests are patched; treat missing as unavailable
+            if not (shutil.which("nmcli") or shutil.which("iw") or shutil.which("ip")):
+                st.update({
+                    "active_interface": primary or None,
+                    "failover_state": "unavailable",
+                    "failover_reason": "network_utilities_unavailable",
+                })
+                return dict(st)
+
+        if not primary and not backup:
+            st.update({"active_interface": None, "failover_state": "unconfigured", "failover_reason": "no_interfaces_configured"})
+            return dict(st)
+        if not primary or not backup:
+            st.update({"active_interface": primary or backup or None, "failover_state": "unconfigured", "failover_reason": "missing_interface_config"})
+            return dict(st)
+
+        p = self._wifi_iface_snapshot(primary)
+        b = self._wifi_iface_snapshot(backup)
+        p_ok = bool(p.get("exists") and p.get("up") and p.get("connected"))
+        b_ok = bool(b.get("exists") and b.get("up") and b.get("connected"))
+
+        # initialize active
+        if st.get("active_interface") not in (primary, backup):
+            st["active_interface"] = primary if p_ok or not b_ok else backup
+
+        active = st.get("active_interface")
+
+        # update streaks
+        st["primary_healthy_checks"] = st.get("primary_healthy_checks", 0) + 1 if p_ok else 0
+        st["primary_unhealthy_checks"] = st.get("primary_unhealthy_checks", 0) + 1 if not p_ok else 0
+        st["backup_healthy_checks"] = st.get("backup_healthy_checks", 0) + 1 if b_ok else 0
+        st["backup_unhealthy_checks"] = st.get("backup_unhealthy_checks", 0) + 1 if not b_ok else 0
+
+        # backoff gate
+        if now < float(st.get("backoff_until_ts") or 0.0):
+            st["failover_state"] = "degraded" if active == primary and not p_ok else st.get("failover_state", "degraded")
+            st["failover_reason"] = "backoff_wait"
+            st["active_interface"] = active
+            return dict(st)
+
+        def _maybe_apply(target_iface: str) -> bool:
+            # System changes are opt-in and never performed by tests' default path.
+            if not allow_changes:
+                return False
+            if platform.system() != "Linux":
+                return False
+            # Safety: never manipulate interfaces if we cannot confirm nmcli.
+            if not shutil.which("nmcli"):
+                return False
+            # Only attempt a gentle reconnect on target; do not bring others down here.
+            try:
+                _run_cmd(["nmcli", "dev", "connect", target_iface], timeout=5.0)
+                st["system_changes_applied"] = True
+                return True
+            except Exception:
+                return False
+
+        # Failover: primary -> backup
+        if active == primary:
+            if p_ok:
+                st["failover_state"] = "primary_active"
+                st["failover_reason"] = "primary_healthy"
+                st["backoff_until_ts"] = 0.0
+                st["backoff_s"] = 0.0
+            elif st["primary_unhealthy_checks"] >= max(1, hyst) and b_ok:
+                st["active_interface"] = backup
+                st["failover_state"] = "backup_active"
+                st["failover_reason"] = "primary_unhealthy_backup_healthy"
+                st["last_switch_ts"] = now
+                st["backoff_until_ts"] = 0.0
+                st["backoff_s"] = 0.0
+                _maybe_apply(backup)
+            else:
+                st["failover_state"] = "degraded"
+                st["failover_reason"] = "primary_unhealthy_no_backup" if not b_ok else "primary_unhealthy_waiting"
+                # backoff when no backup available
+                if not b_ok:
+                    prev = float(st.get("backoff_s") or 0.0)
+                    nxt = backoff if prev <= 0 else min(max_backoff, prev * 2)
+                    st["backoff_s"] = nxt
+                    st["backoff_until_ts"] = now + nxt
+                _maybe_apply(primary)
+            return dict(st)
+
+        # Active backup: recover to primary when stable
+        if active == backup:
+            if b_ok and not (st["primary_healthy_checks"] >= max(1, rec)):
+                st["failover_state"] = "backup_active"
+                st["failover_reason"] = "backup_active_primary_not_recovered" if p_ok else "backup_active_primary_unhealthy"
+            if st["primary_healthy_checks"] >= max(1, rec):
+                st["active_interface"] = primary
+                st["failover_state"] = "primary_active"
+                st["failover_reason"] = "primary_recovered"
+                st["last_switch_ts"] = now
+                st["last_recovery_ts"] = now
+                st["backoff_until_ts"] = 0.0
+                st["backoff_s"] = 0.0
+                _maybe_apply(primary)
+                return dict(st)
+            if not b_ok and p_ok:
+                # backup died, primary is ok now (even if not enough recovery checks, prefer primary)
+                st["active_interface"] = primary
+                st["failover_state"] = "primary_active"
+                st["failover_reason"] = "backup_unhealthy_primary_available"
+                st["last_switch_ts"] = now
+                st["last_recovery_ts"] = now
+                _maybe_apply(primary)
+                return dict(st)
+            if not b_ok and not p_ok:
+                st["failover_state"] = "degraded"
+                st["failover_reason"] = "all_interfaces_unhealthy"
+                prev = float(st.get("backoff_s") or 0.0)
+                nxt = backoff if prev <= 0 else min(max_backoff, prev * 2)
+                st["backoff_s"] = nxt
+                st["backoff_until_ts"] = now + nxt
+            return dict(st)
+
+        st["failover_state"] = "unknown"
+        st["failover_reason"] = "unexpected_state"
+        return dict(st)
+
+    def _get_network_status(self) -> dict[str, Any]:
+        """Collect real AERIS network/AP/failover status for dashboard/reporting."""
+        now = time.time()
+        cache_ttl = float(getattr(sys.modules[__name__], "WIFI_STATUS_CACHE_S", WIFI_STATUS_CACHE_S))
+        if self._network_cache and (now - self._network_cache_ts) < cache_ttl:
+            return dict(self._network_cache)
+
+        primary = str(getattr(sys.modules[__name__], "WIFI_PRIMARY_IFACE", WIFI_PRIMARY_IFACE) or "wlan1")
+        backup = str(getattr(sys.modules[__name__], "WIFI_BACKUP_IFACE", WIFI_BACKUP_IFACE) or "wlan0")
+
+        def _iface_info(iface: str) -> dict[str, Any]:
+            info: dict[str, Any] = {
+                "interface": iface,
+                "exists": False,
+                "mac": None,
+                "state": "missing",
+                "ip4": None,
+                "ssid": None,
+                "mode": None,
+                "band": None,
+                "channel": None,
+                "freq_mhz": None,
+                "width_mhz": None,
+                "txpower_dbm": None,
+                "driver": None,
+                "chipset": None,
+                "usb_id": None,
+                "is_usb": False,
+            }
+            if not iface:
+                return info
+            # link/addr
+            c, out, _ = _run_cmd(["ip", "-br", "link", "show", "dev", iface])
+            if c == 0 and out.strip():
+                info["exists"] = True
+                parts = out.splitlines()[0].split()
+                if len(parts) >= 3:
+                    info["mac"] = parts[2]
+                    flags = parts[1] if len(parts) > 1 else ""
+                    info["state"] = "up" if "UP" in flags else "down"
+            else:
+                return info
+            c, out, _ = _run_cmd(["ip", "-4", "-br", "addr", "show", "dev", iface])
+            if c == 0 and out.strip():
+                parts = out.splitlines()[0].split()
+                if len(parts) >= 3:
+                    info["ip4"] = parts[2]
+            # iw info
+            c, out, _ = _run_cmd(["iw", "dev", iface, "info"])
+            if c == 0 and out:
+                m = re.search(r"ssid\s+(.+)", out)
+                if m: info["ssid"] = m.group(1).strip()
+                m = re.search(r"type\s+(\S+)", out)
+                if m: info["mode"] = m.group(1).lower()
+                m = re.search(r"channel\s+(\d+)\s+\((\d+)\s+MHz\),\s+width:\s+(\d+)\s+MHz", out)
+                if m:
+                    info["channel"] = int(m.group(1))
+                    info["freq_mhz"] = int(m.group(2))
+                    info["width_mhz"] = int(m.group(3))
+                    info["band"] = "5ghz" if info["freq_mhz"] > 4000 else "2.4ghz"
+                m = re.search(r"txpower\s+([\d.]+)\s+dBm", out)
+                if m:
+                    try: info["txpower_dbm"] = float(m.group(1))
+                    except Exception: pass
+            # driver/chipset via ethtool -i
+            c, out, _ = _run_cmd(["ethtool", "-i", iface])
+            if c == 0 and out:
+                for line in out.splitlines():
+                    if ":" in line:
+                        k, v = line.split(":", 1)
+                        k=k.strip().lower(); v=v.strip()
+                        if k == "driver": info["driver"] = v
+                        if k == "bus-info": info["bus_info"] = v
+            # USB mapping
+            try:
+                devpath = os.path.realpath(f"/sys/class/net/{iface}/device")
+                info["sys_device"] = devpath
+                if "/usb" in devpath:
+                    info["is_usb"] = True
+                    # walk up to find idVendor/idProduct
+                    p = devpath
+                    for _ in range(8):
+                        vidf = os.path.join(p, "idVendor")
+                        pidf = os.path.join(p, "idProduct")
+                        if os.path.exists(vidf) and os.path.exists(pidf):
+                            vid = open(vidf).read().strip()
+                            pid = open(pidf).read().strip()
+                            info["usb_id"] = f"{vid}:{pid}"
+                            # product/manufacturer
+                            for namef, key in [("product","usb_product"),("manufacturer","usb_manufacturer")]:
+                                fp = os.path.join(p, namef)
+                                if os.path.exists(fp):
+                                    info[key] = open(fp).read().strip()
+                            break
+                        p = os.path.dirname(p)
+            except Exception:
+                pass
+            # chipset heuristic
+            drv = (info.get("driver") or "").lower()
+            usb = (info.get("usb_id") or "").lower()
+            prod = (info.get("usb_product") or "").lower()
+            if usb == "0e8d:7612" or "mt76x2u" in drv or "7612u" in prod:
+                info["chipset"] = info.get("chipset") or "MediaTek MT7612U"
+            elif "brcmfmac" in drv:
+                info["chipset"] = info.get("chipset") or "Broadcom/Cypress brcmfmac (Raspberry Pi built-in)"
+            elif drv:
+                info["chipset"] = info.get("chipset") or drv
+            return info
+
+        pinfo = _iface_info(primary)
+        binfo = _iface_info(backup)
+
+        # AP status from primary (or active AP)
+        ap_iface = primary if pinfo.get("exists") else backup
+        ap_info = pinfo if ap_iface == primary else binfo
+        ap_active = bool(ap_info.get("mode") == "ap" and ap_info.get("state") == "up")
+        ap_ssid = ap_info.get("ssid") if ap_active else None
+
+        # connected clients
+        clients = None
+        clients_available = False
+        if ap_active and shutil.which("iw"):
+            c, out, _ = _run_cmd(["iw", "dev", ap_iface, "station", "dump"])
+            if c == 0:
+                clients = len(re.findall(r"^Station\s+", out, flags=re.M))
+                clients_available = True
+
+        # failover evaluation (read-only; allow_changes comes from config/module)
+        try:
+            failover = self._evaluate_wifi_failover(now)
+        except Exception as e:
+            failover = {"failover_state": "error", "failover_reason": str(e)}
+
+        # gateway
+        gw = None
+        c, out, _ = _run_cmd(["ip", "-4", "route", "show", "default"])
+        if c == 0 and out:
+            m = re.search(r"default via (\S+)", out)
+            if m: gw = m.group(1)
+
+        # network health
+        health = "ok"
+        if not pinfo.get("exists"):
+            health = "degraded_no_primary"
+        if ap_active and pinfo.get("exists"):
+            health = "ok"
+        elif binfo.get("exists") and binfo.get("mode") == "ap":
+            health = "degraded_backup"
+        elif not ap_active:
+            health = "degraded_no_ap"
+
+        status = {
+            "timestamp": now,
+            "hotspot_ssid": HOTSPOT_SSID,
+            "hotspot_ip": HOTSPOT_IP,
+            "subnet_cidr": HOTSPOT_SUBNET_CIDR,
+            "dashboard_url": f"http://{HOTSPOT_IP}:5000",
+            "internet_required": False,
+            "primary_interface": primary,
+            "backup_interface": backup,
+            "active_ap_interface": ap_iface if ap_active else None,
+            "alfa": {
+                "detected": bool(pinfo.get("exists")),
+                "interface": primary,
+                "mac": pinfo.get("mac"),
+                "usb_id": pinfo.get("usb_id"),
+                "chipset": pinfo.get("chipset"),
+                "driver": pinfo.get("driver"),
+                "usb_product": pinfo.get("usb_product"),
+                "is_usb": pinfo.get("is_usb"),
+            },
+            "backup": {
+                "available": bool(binfo.get("exists")),
+                "interface": backup,
+                "mac": binfo.get("mac"),
+                "chipset": binfo.get("chipset"),
+                "driver": binfo.get("driver"),
+                "mode": binfo.get("mode"),
+                "state": binfo.get("state"),
+                "ip4": binfo.get("ip4"),
+                "connected_ssid": binfo.get("ssid") if binfo.get("mode") == "managed" else None,
+            },
+            "ap": {
+                "active": ap_active,
+                "ssid": ap_ssid or HOTSPOT_SSID,
+                "interface": ap_iface if ap_active else None,
+                "band": ap_info.get("band") if ap_active else None,
+                "channel": ap_info.get("channel") if ap_active else None,
+                "freq_mhz": ap_info.get("freq_mhz") if ap_active else None,
+                "width_mhz": ap_info.get("width_mhz") if ap_active else None,
+                "gateway_ip": HOTSPOT_IP,
+                "subnet_cidr": HOTSPOT_SUBNET_CIDR,
+                "dhcp_enabled": ap_active,  # NM shared provides DHCP
+                "clients_connected": clients,
+                "clients_count_available": clients_available,
+            },
+            "gateway": gw,
+            "network_health": health,
+            "failover": failover,
+            "last_successful_recovery": failover.get("last_recovery_ts"),
+        }
+
+        self._network_cache = status
+        self._network_cache_ts = now
+        return dict(status)
 
     def _build_lora_payload(self, ts: float, sensor_status: dict, thermal: dict, detection: dict) -> dict[str, Any]:
         # Selected telemetry only (no continuous thermal image over LoRa)

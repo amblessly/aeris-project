@@ -1,11 +1,7 @@
-from .mlx90640 import MLX90640Sensor, SensorStatus, ThermalFrame
-from .thermal_processing import ThermalAnalysis, analyze_frame, frame_to_heatmap_values
+from .amg8833 import AMG8833Sensor, SensorStatus, ThermalFrame
 
 __all__ = [
-    "MLX90640Sensor",
+    "AMG8833Sensor",
     "SensorStatus",
     "ThermalFrame",
-    "ThermalAnalysis",
-    "analyze_frame",
-    "frame_to_heatmap_values",
 ]

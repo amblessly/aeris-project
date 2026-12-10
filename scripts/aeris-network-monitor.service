@@ -1,0 +1,15 @@
+[Unit]
+Description=AERIS Network Monitor (ALFA AP health/recovery)
+After=NetworkManager.service network-online.target
+Wants=NetworkManager.service network-online.target
+
+[Service]
+Type=simple
+ExecStart=/home/piaeris/Documents/aeris-project/scripts/aeris-network-monitor.sh
+Restart=always
+RestartSec=5
+User=root
+Environment=AERIS_ENV_FILE=/etc/aeris/aeris.env
+
+[Install]
+WantedBy=multi-user.target

@@ -1,25 +1,32 @@
 [Unit]
-Description=AERIS Local Server (Raspberry Pi 4B Ground Station)
-After=network-online.target NetworkManager.service
-Wants=network-online.target
+Description=AERIS Local Server (Raspberry Pi Ground Station)
+Documentation=file:%i_workdir%/docs/AERIS_AUTOSTART_SERVICE.md
+After=NetworkManager.service local-fs.target
+Wants=NetworkManager.service
+# Offline-first: do not block boot on internet connectivity.
 
 [Service]
 Type=simple
 User=%i_user%
+Group=%i_user%
 WorkingDirectory=%i_workdir%
-# Optional protected deployment config (root-owned, e.g. /etc/aeris/aeris.env)
-# May define: AERIS_HOTSPOT_SSID, AERIS_HOTSPOT_IP, AERIS_HOTSPOT_PASSWORD, AERIS_HOST/PORT, hardware settings
+# Protected deployment config (root-owned, e.g. /etc/aeris/aeris.env)
 EnvironmentFile=-/etc/aeris/aeris.env
 EnvironmentFile=-%i_workdir%/config/aeris.env
 Environment=AERIS_HOST=0.0.0.0
 Environment=AERIS_PORT=5000
-# Adjust to your virtualenv python if used:
-ExecStart=%i_python% -m app.main
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%i_python% -m uvicorn app.dashboard.routes:app --host 0.0.0.0 --port 5000
 Restart=always
 RestartSec=5
-# Ensure logs dir exists and is writable
-StandardOutput=append:%i_workdir%/logs/aeris.service.log
-StandardError=append:%i_workdir%/logs/aeris.service.err.log
+TimeoutStopSec=20
+KillMode=mixed
+SyslogIdentifier=aeris
+StandardOutput=journal
+StandardError=journal
+# Prevent runaway restart loops
+StartLimitIntervalSec=300
+StartLimitBurst=10
 
 [Install]
 WantedBy=multi-user.target

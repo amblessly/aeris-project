@@ -1,0 +1,2 @@
+# AERIS: trigger AP activation when ALFA MT7612U (0e8d:7612) is connected
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", ATTR{idProduct}=="7612", TAG+="systemd", ENV{SYSTEMD_WANTS}+="aeris-alfa-hotplug.service"

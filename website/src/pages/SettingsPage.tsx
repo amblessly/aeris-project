@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { Icon } from '../components/Icon';
+import { fetchLocalGnss, type LocalGnssStatus } from '../map/localGps';
 
 export function SettingsPage() {
   type SectionId = 'comm' | 'mission' | 'alerts' | 'system';
@@ -8,6 +9,22 @@ export function SettingsPage() {
   const [activeSection, setActiveSection] = useState<SectionId>('comm');
   const [hasChanges, setHasChanges] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState<LocalGnssStatus | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const st = await fetchLocalGnss();
+        if (!cancelled) setGpsStatus(st);
+      } catch {
+        if (!cancelled) setGpsStatus(null);
+      }
+    };
+    load();
+    const id = window.setInterval(load, 3000);
+    return () => { cancelled = true; window.clearInterval(id); };
+  }, []);
 
   const sections = [
     { id: 'comm' as const, label: 'Comm Links', icon: 'broadcast' as const, hasSettings: true },
@@ -294,8 +311,22 @@ export function SettingsPage() {
             <div className="font-mono font-bold text-slate-800">{uav.altitude != null ? `${uav.altitude.toFixed(1)}m` : "N/A"}</div>
           </div>
           <div className="bg-slate-50 rounded-lg p-3">
-            <div className="text-slate-500 text-[9px] uppercase">GPS</div>
-            <div className="font-mono font-bold text-aeris text-[10px]">LOCK</div>
+            <div className="text-slate-500 text-[9px] uppercase">ESP32 (Wi-Fi)</div>
+            <div className={`font-mono font-bold text-[10px] ${gpsStatus?.esp32?.connected ? 'text-emerald-700' : 'text-slate-600'}`}>
+              {gpsStatus?.esp32?.connected ? 'CONNECTED' : 'DISCONNECTED'}
+            </div>
+          </div>
+          <div className="bg-slate-50 rounded-lg p-3">
+            <div className="text-slate-500 text-[9px] uppercase">GPS Module</div>
+            <div className={`font-mono font-bold text-[10px] ${gpsStatus?.gps_module?.connected ? 'text-emerald-700' : 'text-amber-700'}`}>
+              {gpsStatus?.gps_module?.connected ? (gpsStatus?.gps_module?.status === 'nmea_active' ? 'NMEA ACTIVE' : 'DETECTED') : 'NO DATA'}
+            </div>
+          </div>
+          <div className="bg-slate-50 rounded-lg p-3">
+            <div className="text-slate-500 text-[9px] uppercase">GPS Fix</div>
+            <div className={`font-mono font-bold text-[10px] ${gpsStatus?.state === 'GPS ACTIVE' ? 'text-emerald-700' : gpsStatus?.state === 'WAITING FOR GPS FIX' ? 'text-amber-700' : 'text-slate-600'}`}>
+              {gpsStatus?.state ?? 'UNKNOWN'}
+            </div>
           </div>
         </div>
       </div>

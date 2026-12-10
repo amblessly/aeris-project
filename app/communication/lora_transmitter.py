@@ -113,7 +113,8 @@ class LoRaTransmitter:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._spi = None
-        self._gpio = None
+        self._chip = None
+        self._lg = None
         self._status = LoRaStatus(enabled=LORA_ENABLED, initialized=False)
         self._seq = 0
 
@@ -123,17 +124,33 @@ class LoRaTransmitter:
             return LoRaStatus(**asdict(self._status))
 
     def _write_reg(self, addr: int, value: int) -> None:
-        self._spi.xfer2([addr | 0x80, value & 0xFF])
+        lg, chip = self._lg, self._chip
+        if lg is not None and chip is not None:
+            lg.gpio_write(chip, LORA_PIN_NSS, 0)
+        try:
+            self._spi.xfer2([addr | 0x80, value & 0xFF])
+        finally:
+            if lg is not None and chip is not None:
+                lg.gpio_write(chip, LORA_PIN_NSS, 1)
 
     def _read_reg(self, addr: int) -> int:
-        res = self._spi.xfer2([addr & 0x7F, 0x00])
+        lg, chip = self._lg, self._chip
+        if lg is not None and chip is not None:
+            lg.gpio_write(chip, LORA_PIN_NSS, 0)
+        try:
+            res = self._spi.xfer2([addr & 0x7F, 0x00])
+        finally:
+            if lg is not None and chip is not None:
+                lg.gpio_write(chip, LORA_PIN_NSS, 1)
         return res[1]
 
     def _reset(self) -> None:
-        GPIO = self._gpio
-        GPIO.output(LORA_PIN_RESET, GPIO.LOW)
+        lg, chip = self._lg, self._chip
+        if lg is None or chip is None:
+            return
+        lg.gpio_write(chip, LORA_PIN_RESET, 0)
         time.sleep(0.01)
-        GPIO.output(LORA_PIN_RESET, GPIO.HIGH)
+        lg.gpio_write(chip, LORA_PIN_RESET, 1)
         time.sleep(0.01)
 
     def init(self) -> LoRaStatus:
@@ -144,16 +161,23 @@ class LoRaTransmitter:
                 return self.status
             try:
                 import spidev  # type: ignore
-                import RPi.GPIO as GPIO  # type: ignore
+                import lgpio  # type: ignore
 
-                self._gpio = GPIO
-                GPIO.setwarnings(False)
+                chip = lgpio.gpiochip_open(0)
+                self._chip = chip
+                self._lg = lgpio
+                # Claim pins (free first if already claimed by a previous run)
+                for gpio, level in [(LORA_PIN_RESET, 1), (LORA_PIN_NSS, 1)]:
+                    try:
+                        lgpio.gpio_free(chip, gpio)
+                    except Exception:
+                        pass
+                    lgpio.gpio_claim_output(chip, gpio, level)
                 try:
-                    GPIO.setmode(GPIO.BCM)
+                    lgpio.gpio_free(chip, LORA_PIN_DIO0)
                 except Exception:
                     pass
-                GPIO.setup(LORA_PIN_RESET, GPIO.OUT)
-                GPIO.setup(LORA_PIN_DIO0, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+                lgpio.gpio_claim_input(chip, LORA_PIN_DIO0)
 
                 spi = spidev.SpiDev()
                 spi.open(LORA_SPI_BUS, LORA_SPI_DEVICE)
@@ -244,7 +268,7 @@ class LoRaTransmitter:
                 self._status.last_tx_ok = False
                 self._status.packets_sent_failed += 1
                 return False, meta
-            if not self._status.initialized or self._spi is None or self._gpio is None:
+            if not self._status.initialized or self._spi is None or self._chip is None:
                 self.init()
             if not self._status.initialized or self._spi is None:
                 meta["error"] = self._status.last_error or "LoRa not initialized"
@@ -277,7 +301,13 @@ class LoRaTransmitter:
                 start = time.time()
                 tx_done = False
                 while (time.time() - start) < timeout_s:
-                    if self._gpio.input(LORA_PIN_DIO0):
+                    dio0 = 0
+                    if self._lg is not None and self._chip is not None:
+                        try:
+                            dio0 = self._lg.gpio_read(self._chip, LORA_PIN_DIO0)
+                        except Exception:
+                            dio0 = 0
+                    if dio0:
                         irq = self._read_reg(REG_IRQ_FLAGS)
                         if irq & IRQ_TX_DONE_MASK:
                             self._write_reg(REG_IRQ_FLAGS, IRQ_TX_DONE_MASK)
@@ -327,4 +357,11 @@ class LoRaTransmitter:
             except Exception:
                 pass
             self._spi = None
+            try:
+                if self._lg is not None and self._chip is not None:
+                    self._lg.gpiochip_close(self._chip)
+            except Exception:
+                pass
+            self._chip = None
+            self._lg = None
             self._status.initialized = False

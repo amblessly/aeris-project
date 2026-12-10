@@ -25,13 +25,24 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-SSID="${AERIS_HOTSPOT_SSID:-${1:-aeris-groundstation}}"
+SSID="${AERIS_HOTSPOT_SSID:-${1:-AERIS-GroundStation}}"
+
+detect_wifi_ifname() {
+  # Prefer ALFA/USB primary (wlan1) when present, else first wl* interface.
+  if [[ -e /sys/class/net/wlan1 ]]; then echo "wlan1"; return 0; fi
+  for p in /sys/class/net/wl*; do
+    if [[ -e "$p" ]]; then basename "$p"; return 0; fi
+  done
+  echo "wlan1"
+}
 
 # Password resolution: env > arg2 (if 4 args form) > arg2 legacy > empty
 PASSWORD="${AERIS_HOTSPOT_PASSWORD:-}"
 CON_NAME="${AERIS_HOTSPOT_CON_NAME:-aeris-hotspot}"
-IFNAME="${AERIS_HOTSPOT_IFNAME:-wlan0}"
+IFNAME="${AERIS_HOTSPOT_IFNAME:-$(detect_wifi_ifname)}"
 HOTSPOT_IP="${AERIS_HOTSPOT_IP:-192.168.4.1}"
+WIFI_BAND="${AERIS_WIFI_BAND:-a}"           # a=5GHz, bg=2.4GHz
+WIFI_CHANNEL="${AERIS_WIFI_CHANNEL:-36}"    # 36 recommended for 5GHz non-DFS
 
 # Support legacy call: setup_hotspot_nmcli.sh [SSID] [PASSWORD] [CON_NAME] [IFNAME]
 if [[ -z "$PASSWORD" && $# -ge 2 ]]; then
@@ -78,8 +89,11 @@ fi
 
 # Create hotspot/AP connection
 nmcli con add type wifi ifname "$IFNAME" con-name "$CON_NAME" autoconnect yes ssid "$SSID"
-nmcli con modify "$CON_NAME" 802-11-wireless.mode ap 802-11-wireless.band bg
-nmcli con modify "$CON_NAME" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$PASSWORD"
+nmcli con modify "$CON_NAME" 802-11-wireless.mode ap 802-11-wireless.band "$WIFI_BAND"
+if [[ -n "$WIFI_CHANNEL" ]]; then
+  nmcli con modify "$CON_NAME" 802-11-wireless.channel "$WIFI_CHANNEL"
+fi
+nmcli con modify "$CON_NAME" wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn wifi-sec.pairwise ccmp wifi-sec.group ccmp wifi-sec.psk "$PASSWORD"
 # Configure local gateway IP for direct laptop connection (no internet required)
 nmcli con modify "$CON_NAME" ipv4.method shared ipv4.addresses "${HOTSPOT_IP}/24"
 nmcli con modify "$CON_NAME" ipv6.method ignore

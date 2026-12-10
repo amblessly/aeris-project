@@ -8,7 +8,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-os.environ.setdefault("AERIS_MLX90640_ENABLED", "0")
+os.environ.setdefault("AERIS_AMG8833_ENABLED", "0")
 os.environ.setdefault("AERIS_LORA_ENABLED", "0")
 
 from app.services.data_manager import DataManager  # noqa: E402
@@ -18,7 +18,7 @@ from app.storage.database import Database  # noqa: E402
 class DS:
     enabled = False
     def read_frame(self): return None
-    def status(self): return {"connected": False, "sensor": "MLX90640", "error": "disabled"}
+    def status(self): return {"connected": False, "sensor": "AMG8833", "error": "disabled"}
 
 
 class DT:
@@ -60,7 +60,7 @@ class TestWifiFailover(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         db = Database(Path(self.tmp.name) / "t.db")
         patches = [
-            mock.patch("app.services.data_manager.MLX90640Sensor", return_value=DS()),
+            mock.patch("app.services.data_manager.AMG8833Sensor", return_value=DS()),
             mock.patch("app.services.data_manager.LoRaTransmitter", return_value=DT()),
             mock.patch("app.services.data_manager.LoRaReceiver", return_value=DR()),
             mock.patch("app.services.data_manager.Database", return_value=db),

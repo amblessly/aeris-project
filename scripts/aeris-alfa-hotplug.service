@@ -1,0 +1,15 @@
+[Unit]
+Description=AERIS ALFA USB Hotplug - Activate Ground Station AP
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/piaeris/Documents/aeris-project/scripts/aeris-alfa-hotplug.sh
+TimeoutStartSec=30
+RemainAfterExit=no
+User=root
+Environment=AERIS_ENV_FILE=/etc/aeris/aeris.env
+
+[Install]
+WantedBy=multi-user.target

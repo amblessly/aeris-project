@@ -4,21 +4,23 @@ type Heatmap = Array<Array<number | null>>;
 
 type RGB = [number, number, number];
 
-const SENSOR_W = 32;
-const SENSOR_H = 24;
-const SENSOR_PIXELS = SENSOR_W * SENSOR_H;
-
-// Requested reference palette: continuous purple-blue-green-yellow thermal gradient.
-const THERMAL_GRADIENT: Array<{ t: number; c: RGB }> = [
-  { t: 0.0, c: [0x30, 0x14, 0x5f] }, // deep purple
-  { t: 0.22, c: [0x35, 0x4f, 0xa5] }, // blue
-  { t: 0.42, c: [0x26, 0x8f, 0xa5] }, // cyan
-  { t: 0.62, c: [0x39, 0xc9, 0x6b] }, // green
-  { t: 0.82, c: [0xb5, 0xe8, 0x4b] }, // yellow-green
-  { t: 1.0, c: [0xf4, 0xe6, 0x4a] }, // yellow
+// Ironbow-inspired thermal LUT (cold -> hot): near-black/purple -> red -> orange -> yellow -> white.
+const THERMAL_GRADIENT: ReadonlyArray<{ t: number; c: RGB }> = [
+  { t: 0.00, c: [0, 0, 4] },       // near-black
+  { t: 0.10, c: [20, 0, 40] },     // deep purple
+  { t: 0.22, c: [60, 0, 90] },     // dark purple
+  { t: 0.38, c: [140, 10, 70] },   // magenta/red-purple
+  { t: 0.52, c: [210, 40, 20] },   // red
+  { t: 0.66, c: [255, 120, 0] },   // orange
+  { t: 0.82, c: [255, 225, 40] },  // bright yellow
+  { t: 1.00, c: [255, 255, 255] }, // white (hottest)
 ];
 
-const INVALID_COLOR: RGB = [0x18, 0x0d, 0x2d];
+const INVALID_COLOR: RGB = [20, 24, 32];
+const OUT_W = 32; // interpolated output resolution (from 8x8 sensor)
+const OUT_H = 32;
+const RANGE_MIN_SPAN_C = 5; // minimum display span to avoid noise exaggeration
+const RANGE_SMOOTH_ALPHA = 0.15; // slow adaptation to prevent sudden color jumps
 
 function clamp01(v: number) {
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -26,6 +28,10 @@ function clamp01(v: number) {
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
+}
+
+function clamp(v: number, lo: number, hi: number) {
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
 function thermalColor(t: number): RGB {
@@ -43,6 +49,34 @@ function thermalColor(t: number): RGB {
     }
   }
   return THERMAL_GRADIENT[THERMAL_GRADIENT.length - 1].c;
+}
+
+function bilinear(values: Array<number | null>, cols: number, rows: number, x: number, y: number): number | null {
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(cols - 1, x0 + 1);
+  const y1 = Math.min(rows - 1, y0 + 1);
+  const tx = x - x0;
+  const ty = y - y0;
+  const v00 = values[y0 * cols + x0];
+  const v10 = values[y0 * cols + x1];
+  const v01 = values[y1 * cols + x0];
+  const v11 = values[y1 * cols + x1];
+  if (v00 == null || v10 == null || v01 == null || v11 == null) {
+    // Fallback: nearest valid sample
+    let best: number | null = null;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] as const) {
+      const vv = values[cy * cols + cx];
+      if (vv == null) continue;
+      const dx = x - cx;
+      const dy = y - cy;
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) { bestDist = d; best = vv; }
+    }
+    return best;
+  }
+  return lerp(lerp(v00, v10, tx), lerp(v01, v11, tx), ty);
 }
 
 function flattenHeatmap(heatmap: Heatmap): { values: Array<number | null>; rows: number; cols: number; valid: number } {
@@ -65,104 +99,130 @@ function flattenHeatmap(heatmap: Heatmap): { values: Array<number | null>; rows:
   return { values, rows, cols, valid };
 }
 
-function sampleBilinear(values: Array<number | null>, cols: number, rows: number, gx: number, gy: number): number | null {
-  const x0 = Math.floor(gx);
-  const y0 = Math.floor(gy);
-  const x1 = Math.min(cols - 1, x0 + 1);
-  const y1 = Math.min(rows - 1, y0 + 1);
-  const tx = gx - x0;
-  const ty = gy - y0;
-
-  const i00 = y0 * cols + x0;
-  const i10 = y0 * cols + x1;
-  const i01 = y1 * cols + x0;
-  const i11 = y1 * cols + x1;
-  const v00 = values[i00];
-  const v10 = values[i10];
-  const v01 = values[i01];
-  const v11 = values[i11];
-
-  // If all four corners are invalid, no data at this location.
-  if (v00 == null && v10 == null && v01 == null && v11 == null) return null;
-
-  // Bilinear interpolation over valid corners only, with bilinear weight renormalization.
-  let sum = 0;
-  let weight = 0;
-  const corners: Array<[number | null, number]> = [
-    [v00, (1 - tx) * (1 - ty)],
-    [v10, tx * (1 - ty)],
-    [v01, (1 - tx) * ty],
-    [v11, tx * ty],
-  ];
-  for (const [v, w] of corners) {
-    if (v != null && w > 0) {
-      sum += v * w;
-      weight += w;
-    }
+function smoothValues(
+  values: Array<number | null>,
+  prev: { values: Array<number | null>; rows: number; cols: number } | null,
+  rows: number,
+  cols: number,
+): Array<number | null> {
+  // Light temporal filter for display only (reduces AMG8833 quantization flicker).
+  // Alpha favors new frame to keep movement responsive.
+  const alpha = 0.6;
+  const out: Array<number | null> = new Array(values.length);
+  const canUsePrev = prev && prev.rows === rows && prev.cols === cols && prev.values.length === values.length;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    const pv = canUsePrev ? prev!.values[i] : null;
+    if (v == null) { out[i] = pv; continue; }
+    if (pv == null) { out[i] = v; continue; }
+    out[i] = pv + (v - pv) * alpha;
   }
-  return weight > 0 ? sum / weight : null;
+  return out;
 }
 
-function drawThermalCanvas(canvas: HTMLCanvasElement, heatmap: Heatmap, minC: number, maxC: number) {
-  const { values, rows, cols, valid } = flattenHeatmap(heatmap);
-  if (!rows || !cols) return;
+function stableRange(
+  minC: number,
+  maxC: number,
+  avgC: number,
+  prev: { dMin: number; dMax: number } | null,
+): { dMin: number; dMax: number } {
+  // Center display range on frame average so a uniform scene maps to a stable
+  // mid-range color. Use a minimum span to avoid exaggerating small noise.
+  // Smooth range over time to prevent sudden per-frame color jumps.
+  const actualRange = maxC - minC;
+  const span = Math.max(Number.isFinite(actualRange) ? actualRange : RANGE_MIN_SPAN_C, RANGE_MIN_SPAN_C);
+  const center = Number.isFinite(avgC) ? avgC : (minC + maxC) / 2;
+  let dMin = center - span / 2;
+  let dMax = center + span / 2;
 
-  // Data validation: MLX90640 should be 32x24 (768). Render actual data as-is; do not fabricate.
-  if (rows !== SENSOR_H || cols !== SENSOR_W || rows * cols !== SENSOR_PIXELS) {
-    console.warn(`[ThermalCanvas] Unexpected heatmap dimensions: ${cols}x${rows} (expected ${SENSOR_W}x${SENSOR_H})`);
+  if (prev && Number.isFinite(prev.dMin) && Number.isFinite(prev.dMax)) {
+    dMin = prev.dMin + (dMin - prev.dMin) * RANGE_SMOOTH_ALPHA;
+    dMax = prev.dMax + (dMax - prev.dMax) * RANGE_SMOOTH_ALPHA;
+    // Ensure minimum span is preserved after smoothing.
+    const curSpan = dMax - dMin;
+    if (curSpan < RANGE_MIN_SPAN_C) {
+      const mid = (dMin + dMax) / 2;
+      dMin = mid - RANGE_MIN_SPAN_C / 2;
+      dMax = mid + RANGE_MIN_SPAN_C / 2;
+    }
   }
-  if (valid === 0) {
-    console.warn('[ThermalCanvas] Heatmap has no valid numeric readings');
-  }
+  return { dMin, dMax };
+}
 
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const w = Math.max(1, canvas.width);
-  const h = Math.max(1, canvas.height);
+function drawThermalCanvas(
+  canvas: HTMLCanvasElement,
+  heatmap: Heatmap,
+  minC: number,
+  maxC: number,
+  scratch: { c: HTMLCanvasElement | null; w: number; h: number },
+  smoothRef: { values: Array<number | null>; rows: number; cols: number } | null,
+  rangeRef: { dMin: number; dMax: number } | null,
+): { smooth: { values: Array<number | null>; rows: number; cols: number } | null; range: { dMin: number; dMax: number } | null } {
+  const { values: rawValues, rows, cols, valid } = flattenHeatmap(heatmap);
+  if (!rows || !cols || valid === 0) return { smooth: smoothRef, range: rangeRef };
 
-  // Render at a reasonable internal resolution for smooth gradients, then scale to canvas.
-  // This keeps the image continuous with no pixel borders/grid lines.
-  const targetW = Math.max(320, Math.min(640, w));
-  const targetH = Math.max(240, Math.min(480, h));
-  const img = ctx.createImageData(targetW, targetH);
-  const d = img.data;
-  const range = maxC - minC;
+  // Display-only temporal smoothing; original readings/stats remain unchanged.
+  const values = smoothValues(rawValues, smoothRef, rows, cols);
+  const avgC = (() => {
+    let sum = 0; let n = 0;
+    for (const v of rawValues) { if (v != null && Number.isFinite(v)) { sum += v; n++; } }
+    return n > 0 ? sum / n : (minC + maxC) / 2;
+  })();
+
+  // Stable, slowly adapting contrast mapping (prevents sudden per-frame color jumps).
+  const rangeState = stableRange(minC, maxC, avgC, rangeRef); 
+  const { dMin, dMax } = rangeState;
+  const range = dMax - dMin;
   const safeRange = Number.isFinite(range) && range > 0 ? range : 0;
+  const outW = OUT_W;
+  const outH = OUT_H;
 
-  for (let y = 0; y < targetH; y++) {
-    const gy = rows === 1 ? 0 : (y / (targetH - 1)) * (rows - 1);
-    for (let x = 0; x < targetW; x++) {
-      const gx = cols === 1 ? 0 : (x / (targetW - 1)) * (cols - 1);
-      const sample = sampleBilinear(values, cols, rows, gx, gy);
-      const i = (y * targetW + x) * 4;
+  let off = scratch.c;
+  if (!off) {
+    off = document.createElement('canvas');
+    scratch.c = off;
+  }
+  if (scratch.w !== outW || scratch.h !== outH) {
+    off.width = outW;
+    off.height = outH;
+    scratch.w = outW;
+    scratch.h = outH;
+  }
+
+  const offCtx = off.getContext('2d');
+  if (!offCtx) return;
+  const img = offCtx.createImageData(outW, outH);
+  const d = img.data;
+
+  for (let y = 0; y < outH; y++) {
+    // Map output pixel center into source sensor coordinate space (preserves spatial positions).
+    const sy = ((y + 0.5) * rows) / outH - 0.5;
+    const syClamped = clamp(sy, 0, rows - 1);
+    for (let x = 0; x < outW; x++) {
+      const sx = ((x + 0.5) * cols) / outW - 0.5;
+      const sxClamped = clamp(sx, 0, cols - 1);
+      const sample = bilinear(values, cols, rows, sxClamped, syClamped);
+      const i = (y * outW + x) * 4;
       if (sample == null || !Number.isFinite(sample)) {
-        d[i] = INVALID_COLOR[0];
-        d[i + 1] = INVALID_COLOR[1];
-        d[i + 2] = INVALID_COLOR[2];
-        d[i + 3] = 255;
+        d[i] = INVALID_COLOR[0]; d[i + 1] = INVALID_COLOR[1]; d[i + 2] = INVALID_COLOR[2]; d[i + 3] = 255;
         continue;
       }
       const t = safeRange > 0 ? (sample - minC) / safeRange : 0.5;
       const [r, g, b] = thermalColor(t);
-      d[i] = r;
-      d[i + 1] = g;
-      d[i + 2] = b;
-      d[i + 3] = 255;
+      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
     }
   }
 
-  // Draw the interpolated thermal image as a single continuous surface.
-  const off = document.createElement('canvas');
-  off.width = targetW;
-  off.height = targetH;
-  const offCtx = off.getContext('2d');
-  if (!offCtx) return;
   offCtx.putImageData(img, 0, 0);
 
-  ctx.clearRect(0, 0, w, h);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(off, 0, 0, w, h);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  // Draw the 32x32 interpolated grid as crisp small pixels (no extra blur/CSS blur).
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+
+  return { smooth: { values, rows, cols }, range: rangeState };
 }
 
 interface ThermalCanvasProps {
@@ -187,23 +247,27 @@ function isThermalDebugEnabled() {
 export function ThermalCanvas({ heatmap, minC, maxC, className = '', debug }: ThermalCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const lastDrawRef = useRef<number | null>(null);
-
-  const available = !!(heatmap && heatmap.length > 0 && (heatmap[0]?.length ?? 0) > 0 && minC != null && maxC != null);
-  const dataRef = useRef({ heatmap, minC, maxC, available });
-  dataRef.current = { heatmap, minC, maxC, available };
+  const scratchRef = useRef<{ c: HTMLCanvasElement | null; w: number; h: number }>({ c: null, w: 0, h: 0 });
+  const smoothRef = useRef<{ values: Array<number | null>; rows: number; cols: number } | null>(null);
+  const rangeRef = useRef<{ dMin: number; dMax: number } | null>(null);
+  const lastDrawRef = useRef<number>(0);
+  const rafRef = useRef<number | null>(null);
 
   const rows = heatmap?.length ?? 0;
   const cols = heatmap?.[0]?.length ?? 0;
-  const validPixels = heatmap ? heatmap.reduce((acc, row) => acc + row.reduce((a, v) => a + (v != null && Number.isFinite(v) ? 1 : 0), 0), 0) : 0;
+  const available = rows > 0 && cols > 0 && minC != null && maxC != null;
   const showDebug = debug ?? isThermalDebugEnabled();
+
+  const dataRef = useRef({ heatmap, minC, maxC, available });
+  dataRef.current = { heatmap, minC, maxC, available };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
 
-    const draw = () => {
+    const doDraw = () => {
+      rafRef.current = null;
       const rect = wrap.getBoundingClientRect();
       const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
       const width = Math.max(1, Math.floor(rect.width * dpr));
@@ -214,58 +278,73 @@ export function ThermalCanvas({ heatmap, minC, maxC, className = '', debug }: Th
       }
       const d = dataRef.current;
       if (d.available && d.heatmap && d.minC != null && d.maxC != null) {
-        drawThermalCanvas(canvas, d.heatmap, d.minC, d.maxC);
+        const res = drawThermalCanvas(canvas, d.heatmap, d.minC, d.maxC, scratchRef.current, smoothRef.current, rangeRef.current);
+        smoothRef.current = res.smooth;
+        rangeRef.current = res.range;
         lastDrawRef.current = Date.now();
       } else {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#14082d';
+          ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
       }
     };
 
-    draw();
-    const ro = new ResizeObserver(() => draw());
+    const schedule = () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(doDraw);
+    };
+
+    schedule();
+    const ro = new ResizeObserver(() => schedule());
     ro.observe(wrap);
-    window.addEventListener('resize', draw);
+    window.addEventListener('resize', schedule);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', draw);
+      window.removeEventListener('resize', schedule);
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (available && heatmap && minC != null && maxC != null) {
-      drawThermalCanvas(canvas, heatmap, minC, maxC);
-      lastDrawRef.current = Date.now();
-      if (showDebug) {
-        console.info('[ThermalCanvas] draw', { rows, cols, validPixels, minC, maxC, palette: 'aeris-v2-purple-green-yellow' });
+    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (available && heatmap && minC != null && maxC != null) {
+        const res = drawThermalCanvas(canvas, heatmap, minC, maxC, scratchRef.current, smoothRef.current, rangeRef.current);
+        smoothRef.current = res.smooth;
+        rangeRef.current = res.range;
+        lastDrawRef.current = Date.now();
+      } else {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
       }
-    } else {
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#14082d';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-  }, [available, heatmap, minC, maxC, rows, cols, validPixels, showDebug]);
+    });
+    return () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+  }, [available, heatmap, minC, maxC, rows, cols]);
 
   return (
     <div
       ref={wrapRef}
       className={`relative w-full ${className}`}
-      style={{ aspectRatio: '32 / 24' }}
-      data-thermal-renderer="ThermalCanvas"
-      data-thermal-palette="aeris-v2-purple-green-yellow"
+      style={{ aspectRatio: '1 / 1' }}
+      data-thermal-renderer="ThermalCanvas-bilinear"
+      data-thermal-palette="ironbow"
     >
       <canvas
         ref={canvasRef}
         className="block w-full h-full"
-        style={{ width: '100%', height: '100%', borderRadius: '8px', background: '#14082d' }}
+        style={{ width: '100%', height: '100%', borderRadius: '8px', background: '#ffffff', imageRendering: 'pixelated' }}
         aria-label="Live thermal visualization"
         data-thermal-canvas="true"
       />
@@ -278,11 +357,12 @@ export function ThermalCanvas({ heatmap, minC, maxC, className = '', debug }: Th
             maxWidth: 'calc(100% - 12px)',
           }}
         >
-          <div><strong style={{ color: '#f8fafc' }}>Renderer:</strong> ThermalCanvas</div>
+          <div><strong style={{ color: '#f8fafc' }}>Renderer:</strong> ThermalCanvas (bilinear, Ironbow)</div>
           <div><strong style={{ color: '#f8fafc' }}>Canvas:</strong> {canvasRef.current ? `${canvasRef.current.width}x${canvasRef.current.height}px` : 'pending'}</div>
-          <div><strong style={{ color: '#f8fafc' }}>Frame:</strong> {cols}x{rows} ({validPixels} valid)</div>
+          <div><strong style={{ color: '#f8fafc' }}>Source:</strong> {cols}x{rows} (real sensor)</div>
+          <div><strong style={{ color: '#f8fafc' }}>Interpolated:</strong> {OUT_W}x{OUT_H}</div>
           <div><strong style={{ color: '#f8fafc' }}>Updated:</strong> {lastDrawRef.current ? new Date(lastDrawRef.current).toLocaleTimeString() : '—'}</div>
-          <div><strong style={{ color: '#f8fafc' }}>Palette:</strong> aeris-v2-purple-green-yellow</div>
+          <div><strong style={{ color: '#f8fafc' }}>Palette:</strong> Ironbow</div>
         </div>
       )}
     </div>

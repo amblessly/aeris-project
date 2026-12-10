@@ -1,13 +1,13 @@
 """Thermal human-presence detection wrapper.
 
-Uses real MLX90640 thermal frame analysis. This does not claim biometric human
+Uses real thermal frame analysis (AMG8833). This does not claim biometric human
 identification; it reports thermal presence based on configured heuristics.
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from app.sensors.mlx90640 import ThermalFrame
+from app.sensors.amg8833 import ThermalFrame
 from app.sensors.thermal_processing import ThermalAnalysis, analyze_frame
 
 

@@ -66,8 +66,20 @@ function StatusBadge({ status }: { status: 'Connected' | 'Disconnected' | 'Waiti
   );
 }
 
+function fmtBand(band: any): string {
+  if (band === '5ghz' || band === '5GHz' || band === 'a') return '5 GHz';
+  if (band === '2.4ghz' || band === '2.4GHz' || band === 'bg') return '2.4 GHz';
+  return band ? String(band) : 'N/A';
+}
+
+function fmtTs(ts: any): string {
+  if (typeof ts !== 'number' || !Number.isFinite(ts) || ts <= 0) return 'N/A';
+  try { return new Date(ts * 1000).toLocaleString(); } catch { return 'N/A'; }
+}
+
 export function CommLinkHealth() {
   const wifi = useAppStore((s) => s.system?.wifi);
+  const network = useAppStore((s) => s.system?.network);
   const tx = useAppStore((s) => s.system?.lora?.transmitter);
   const wsConnected = useAppStore((s) => s.wsConnected);
 
@@ -83,6 +95,21 @@ export function CommLinkHealth() {
   const loraConn = loraConnectionStatus(tx);
   const loraComm = loraCommunicationStatus(tx, loraConn);
   const commCls = loraComm === 'Ready' || loraComm === 'Transmitting' ? 'text-green-700' : loraComm === 'Failed' ? 'text-red-700' : 'text-amber-700';
+
+  const net = network || {};
+  const alfa = net.alfa || {};
+  const ap = net.ap || {};
+  const backup = net.backup || {};
+  const failover = net.failover || {};
+  const alfaDetected = alfa.detected === true;
+  const apActive = ap.active === true;
+  const apStatus = apActive ? 'Active' : (alfaDetected ? 'Inactive' : 'Unavailable');
+  const apStatusCls = apActive ? 'text-green-700' : 'text-red-700';
+  const clients = ap.clients_count_available ? String(ap.clients_connected ?? 0) : 'N/A';
+  const backupAvail = backup.available === true ? 'Available' : (backup.available === false ? 'Unavailable' : 'N/A');
+  const backupCls = backup.available === true ? 'text-green-700' : 'text-slate-600';
+  const netHealth = net.network_health ? String(net.network_health) : 'N/A';
+  const healthCls = netHealth === 'ok' ? 'text-green-700' : netHealth === 'N/A' ? 'text-slate-600' : 'text-amber-700';
 
   return (
     <div className="lg:col-span-3 flex flex-col gap-4 overflow-y-auto">
@@ -111,9 +138,65 @@ export function CommLinkHealth() {
               <span className="text-slate-500">Signal Strength</span>
               <span className="font-medium text-slate-800">{signal}</span>
             </div>
+            {ip !== 'N/A' && (
+              <div className="flex justify-between items-center py-1">
+                <span className="text-slate-500">Local IP Address</span>
+                <span className="font-medium text-slate-800 font-mono">{ip}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 mb-3">
+          <div className="flex justify-between items-center mb-3">
+            <div className="font-semibold text-xs text-slate-700">AERIS Network</div>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${apActive ? 'text-green-700 bg-green-100' : 'text-amber-700 bg-amber-100'}`}>
+              {apStatus}
+            </span>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">ALFA Adapter</span>
+              <span className={`font-medium ${alfaDetected ? 'text-green-700' : 'text-red-700'}`}>{alfaDetected ? 'Detected' : 'Disconnected'}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Chipset / Driver</span>
+              <span className="font-medium text-slate-800 text-right max-w-[60%] truncate" title={`${alfa.chipset || 'N/A'} / ${alfa.driver || 'N/A'}`}>{alfa.chipset || 'N/A'}{alfa.driver ? ` / ${alfa.driver}` : ''}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Primary / AP Interface</span>
+              <span className="font-medium text-slate-800 font-mono">{net.primary_interface || 'N/A'}{ap.interface ? ` (${ap.interface})` : ''}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Band / Channel</span>
+              <span className="font-medium text-slate-800">{fmtBand(ap.band)}{ap.channel ? ` / Ch ${ap.channel}` : ''}{ap.width_mhz ? ` / ${ap.width_mhz}MHz` : ''}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">AP Status / SSID</span>
+              <span className={`font-medium ${apStatusCls}`}>{apStatus}{ap.ssid ? ` / ${ap.ssid}` : ''}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Connected Clients</span>
+              <span className="font-medium text-slate-800">{clients}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Backup Interface</span>
+              <span className={`font-medium ${backupCls}`}>{backupAvail}{backup.interface ? ` (${backup.interface})` : ''}</span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-slate-100">
+              <span className="text-slate-500">Network Health</span>
+              <span className={`font-medium ${healthCls}`}>{netHealth}{failover.failover_state ? ` / ${failover.failover_state}` : ''}</span>
+            </div>
+            {typeof net.last_successful_recovery === 'number' && Number.isFinite(net.last_successful_recovery) && net.last_successful_recovery > 0 && (
+              <div className="flex justify-between items-center py-1 border-b border-slate-100">
+                <span className="text-slate-500">Last Recovery</span>
+                <span className="font-medium text-slate-800">{fmtTs(net.last_successful_recovery)}</span>
+              </div>
+            )}
             <div className="flex justify-between items-center py-1">
-              <span className="text-slate-500">Local IP Address</span>
-              <span className="font-medium text-slate-800 font-mono">{ip}</span>
+              <span className="text-slate-500">Gateway Address</span>
+              <span className="font-medium text-slate-800 font-mono">{ap.gateway_ip || net.hotspot_ip || 'N/A'}</span>
             </div>
           </div>
         </div>

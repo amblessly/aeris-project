@@ -79,11 +79,19 @@ export function Sidebar() {
   const loraTx = system?.lora?.transmitter;
   const wifi = system?.wifi;
 
-  const mlxConnected = system ? !!sensor?.connected : null;
+  const sensorState = String(sensor?.state || (sensor?.connected ? 'connected' : 'disconnected')).toLowerCase();
+  const thermalConnected = system ? (!!sensor?.connected && sensorState === 'connected') : null;
+  const thermalConnecting = system ? (!sensor?.connected && sensorState === 'initializing') : false;
   const loraConnected = system ? !!(loraTx?.initialized && (loraTx?.chipset_version != null || loraTx?.last_tx_ok === true)) : null;
   const wifiActive = system ? (wifi?.active === true || String(wifi?.state || '').toLowerCase() === 'active') : null;
 
-  const mlx = badgeFor(mlxConnected);
+  const thermalBadge = thermalConnected === true
+    ? { text: 'Connected', cls: 'bg-green-100 text-green-700' }
+    : thermalConnecting
+      ? { text: 'Connecting', cls: 'bg-amber-100 text-amber-700' }
+      : thermalConnected === false
+        ? { text: 'Disconnected', cls: 'bg-red-100 text-red-700' }
+        : { text: 'Unknown', cls: 'bg-slate-100 text-slate-600' };
   const lora = badgeFor(loraConnected);
   const wifiBadge = wifiActive === true
     ? { text: 'Active', cls: 'bg-green-100 text-green-700' }
@@ -152,8 +160,8 @@ export function Sidebar() {
           <h3 className="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">Hardware Status</h3>
           <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div className="flex items-center justify-between mb-2">
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${mlxConnected && loraConnected && wifiActive ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
-                {mlxConnected && loraConnected && wifiActive ? 'Ready' : 'Status'}
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${thermalConnected && loraConnected && wifiActive ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
+                {thermalConnected && loraConnected && wifiActive ? 'Ready' : 'Status'}
               </span>
               <IconFill name="broadcast" className="text-slate-400" />
             </div>
@@ -161,8 +169,8 @@ export function Sidebar() {
 
             <div className="space-y-2 text-xs">
               <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                <span className="text-slate-500">MLX90640 Thermal Camera</span>
-                <span className={`font-medium px-2 py-0.5 rounded text-[10px] ${mlx.cls}`}>{mlx.text}</span>
+                <span className="text-slate-500">AMG8833 Thermal Camera</span>
+                <span className={`font-medium px-2 py-0.5 rounded text-[10px] ${thermalBadge.cls}`}>{thermalBadge.text}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-100">
                 <span className="text-slate-500">LoRa 02</span>

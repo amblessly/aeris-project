@@ -31,6 +31,20 @@ sed \
 install -m 644 "$TMP" "$TARGET"
 rm -f "$TMP"
 
+# Stop conflicting manual uvicorn process for AERIS on target port (if any)
+PORT_TO_FREE="${AERIS_PORT:-5000}"
+if command -v ss >/dev/null 2>&1; then
+  while read -r pid; do
+    [[ -z "$pid" ]] && continue
+    cmdline=$(tr '\0' ' ' < "/proc/${pid}/cmdline" 2>/dev/null || true)
+    if echo "$cmdline" | grep -q "uvicorn" && echo "$cmdline" | grep -q "app.dashboard.routes:app"; then
+      echo "Stopping conflicting manual uvicorn process PID $pid on port $PORT_TO_FREE"
+      kill "$pid" || true
+      sleep 1
+    fi
+  done < <(ss -ltnp "sport = :$PORT_TO_FREE" 2>/dev/null | sed -n 's/.*pid=\([0-9]\+\).*/\1/p' | sort -u)
+fi
+
 systemctl daemon-reload
 systemctl enable "$SERVICE_NAME"
 systemctl restart "$SERVICE_NAME"
